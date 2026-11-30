@@ -59,6 +59,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 // 4. Servicios de la aplicacion (la logica va aqui, no en los controladores)
 // =====================
 builder.Services.AddScoped<IdentitySeeder>();
+builder.Services.AddScoped<CuentaService>();
 
 builder.Services.AddControllersWithViews();
 

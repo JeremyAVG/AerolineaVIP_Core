@@ -29,14 +29,17 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<IdentityUser> _emailStore;
         private readonly IEmailSender _emailSender;
         private readonly ILogger<ExternalLoginModel> _logger;
+        private readonly AerolineaVIP_Core.Services.CuentaService _cuentaService;
 
         public ExternalLoginModel(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
             IUserStore<IdentityUser> userStore,
             ILogger<ExternalLoginModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            AerolineaVIP_Core.Services.CuentaService cuentaService)
         {
+            _cuentaService = cuentaService;
             _signInManager = signInManager;
             _userManager = userManager;
             _userStore = userStore;
@@ -162,6 +165,9 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded)
                     {
+                        // Cuenta creada por proveedor externo: siempre Pasajero (lo decide el servidor)
+                        await _cuentaService.AsignarRolPublicoAsync(user);
+
                         _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 
                         var userId = await _userManager.GetUserIdAsync(user);

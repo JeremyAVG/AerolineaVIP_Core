@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Authentication
+@model IList<AuthenticationScheme>
+@{
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+@if (Model == null || Model.Count == 0)
+{
+    @* Sin ClientId/ClientSecret en user-secrets: el boton se muestra deshabilitado y la app arranca igual *@
+    <button type="button" class="btn btn-outline-secondary w-100" disabled
+            title="Proveedor externo no configurado (faltan ClientId/ClientSecret en user-secrets)">
+        Continuar con Google (no configurado)
+    </button>
+    <div class="form-text">El inicio de sesión con Google se habilita al configurar las claves en user-secrets.</div>
+}
+else
+{
+    <form asp-page="./ExternalLogin" asp-route-returnUrl="@returnUrl" method="post" class="d-grid gap-2">
+        @foreach (var proveedor in Model)
+        {
+            <button type="submit" class="btn btn-outline-primary" name="provider" value="@proveedor.Name"
+                    title="Iniciar sesión con @proveedor.DisplayName">
+                Continuar con @proveedor.DisplayName
+            </button>
+        }
+    </form>
+}
