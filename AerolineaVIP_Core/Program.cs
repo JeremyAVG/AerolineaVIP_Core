@@ -56,6 +56,22 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // =====================
+// 3b. Login federado con Google (MOD-13, OAuth 2.0 / OpenID Connect)
+// Solo se activa si hay ClientId y ClientSecret en user-secrets; si no, la app arranca igual
+// y el boton de Google se muestra deshabilitado.
+// =====================
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication().AddGoogle(opciones =>
+    {
+        opciones.ClientId = googleClientId;
+        opciones.ClientSecret = googleClientSecret;
+    });
+}
+
+// =====================
 // 4. Servicios de la aplicacion (la logica va aqui, no en los controladores)
 // =====================
 builder.Services.AddScoped<IdentitySeeder>();
