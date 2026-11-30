@@ -34,17 +34,29 @@
                                 </a>
                             </li>
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Pasajeros" asp-action="Index">
-                                    Pasajeros
-                                </a>
-                            </li>
+                            @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador") || User.IsInRole("Counter"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Pasajeros" asp-action="Index">
+                                        Pasajeros
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">
+                                        Roles
+                                    </a>
+                                </li>
+                            }
                         }
                         else
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">
-                                    No autorizado. Iniciar Sesión
+                                    Iniciar sesión para continuar
                                 </a>
                             </li>
                         }

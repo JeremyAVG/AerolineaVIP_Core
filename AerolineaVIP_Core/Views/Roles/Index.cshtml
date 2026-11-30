@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Identity
+@model List<IdentityRole>
+@{
+    ViewData["Title"] = "Gestión de roles";
+    var conteo = (Dictionary<string, int>)ViewBag.Conteo;
+}
+
+<h1>Gestión de roles</h1>
+<p>
+    <a class="btn btn-outline-primary" asp-action="Usuarios">Ver usuarios y asignar roles</a>
+</p>
+
+<partial name="_Mensajes" />
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Rol</th>
+            <th>Usuarios asignados</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var rol in Model)
+        {
+            <tr>
+                <td>@rol.Name</td>
+                <td>@conteo[rol.Name!]</td>
+                <td class="text-end">
+                    <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar el rol @rol.Name?');">
+                        <input type="hidden" name="id" value="@rol.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">Crear rol</h2>
+<form asp-action="Crear" method="post" class="row g-2">
+    <div class="col-sm-6 col-md-4">
+        <input name="nombre" class="form-control" placeholder="Nombre del rol" maxlength="30" required />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Crear</button>
+    </div>
+</form>

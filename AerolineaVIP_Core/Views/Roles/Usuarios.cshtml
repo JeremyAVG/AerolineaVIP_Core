@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Identity
+@model List<IdentityUser>
+@{
+    ViewData["Title"] = "Usuarios y roles";
+    var roles = (Dictionary<string, IList<string>>)ViewBag.RolesPorUsuario;
+}
+
+<h1>Usuarios y roles</h1>
+<p><a class="btn btn-outline-secondary" asp-action="Index">Volver a roles</a></p>
+
+<partial name="_Mensajes" />
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Roles</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var usuario in Model)
+        {
+            <tr>
+                <td>@usuario.UserName</td>
+                <td>@usuario.Email</td>
+                <td>@(roles[usuario.Id].Count == 0 ? "—" : string.Join(", ", roles[usuario.Id]))</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-primary" asp-action="Asignar" asp-route-id="@usuario.Id">Asignar roles</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

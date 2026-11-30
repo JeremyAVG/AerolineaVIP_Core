@@ -1,0 +1,58 @@
+@using Microsoft.AspNetCore.Identity
+@model IdentityUser
+@{
+    ViewData["Title"] = "Asignar roles";
+    var actuales = (IList<string>)ViewBag.RolesActuales;
+    var disponibles = (List<string>)ViewBag.RolesDisponibles;
+}
+
+<h1>Roles de @Model.UserName</h1>
+<p class="text-muted">@Model.Email</p>
+<p><a class="btn btn-outline-secondary" asp-action="Usuarios">Volver a usuarios</a></p>
+
+<partial name="_Mensajes" />
+
+<h2 class="h5">Roles actuales</h2>
+@if (actuales.Count == 0)
+{
+    <p>Este usuario no tiene roles.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var rol in actuales)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @rol
+                <form asp-action="Revocar" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="rol" value="@rol" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+<h2 class="h5">Asignar un rol</h2>
+@if (disponibles.Count == 0)
+{
+    <p>No hay roles disponibles para asignar.</p>
+}
+else
+{
+    <form asp-action="Asignar" method="post" class="row g-2">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="col-sm-6 col-md-4">
+            <select name="rol" class="form-select">
+                @foreach (var rol in disponibles)
+                {
+                    <option value="@rol">@rol</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Asignar</button>
+        </div>
+    </form>
+}
