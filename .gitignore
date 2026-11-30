@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+packages/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+TestResults/
+*.log
+*.nupkg
+*.bak
+
+# Secretos y configuración local (NUNCA subir credenciales)
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
+*.pfx
+.env
+.env.*
+
+# Node / otros
+node_modules/
+
+# IDE
+.idea/
+.vscode/

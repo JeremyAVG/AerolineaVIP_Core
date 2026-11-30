@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Aerolínea VIP</h1>
+    <p>Los usuarios (login) están en SQL Server con Identity y los datos de la aerolínea en MongoDB.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-primary" asp-controller="Vuelos" asp-action="Index">Ver vuelos</a>
+        <a class="btn btn-outline-primary" asp-controller="Pasajeros" asp-action="Index">Ver pasajeros</a>
+    }
+</div>
