@@ -4,11 +4,13 @@ using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using AerolineaVIP_Core.Data;
 using AerolineaVIP_Core.Models;
+using AerolineaVIP_Core.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // =====================
-// 1. SQL Server: solo Identity (usuarios y login)
+// 1. SQL Server: solo Identity (usuarios, roles y login)
+// La cadena real esta en user-secrets; appsettings.json solo trae un ejemplo.
 // =====================
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -17,7 +19,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // =====================
 // 2. MongoDB: datos de la aerolinea
-// Lee la seccion "MongoDb" de appsettings.json
+// Lee la seccion "MongoDb" de appsettings.json / user-secrets
 // =====================
 builder.Services.Configure<MongoDbSettings>(
     builder.Configuration.GetSection("MongoDb"));
@@ -38,39 +40,48 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<AerolineaMongoContext>();
 
 // =====================
-// 3. Autenticacion (Identity en SQL Server)
+// 3. Identity con roles (SQL Server)
 // =====================
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
-    options.Password.RequireDigit = false;
-    options.Password.RequireLowercase = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequiredLength = 3;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequiredLength = 8;
     options.SignIn.RequireConfirmedAccount = false;
-    options.User.RequireUniqueEmail = false;
-}).AddEntityFrameworkStores<ApplicationDbContext>();
+    options.User.RequireUniqueEmail = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<ApplicationDbContext>();
+
+// =====================
+// 4. Servicios de la aplicacion (la logica va aqui, no en los controladores)
+// =====================
+builder.Services.AddScoped<IdentitySeeder>();
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Aplica las migraciones de Identity automaticamente
+// Migraciones de Identity y siembra de roles/usuarios (todo async)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        context.Database.Migrate();
+        await context.Database.MigrateAsync();
+        await services.GetRequiredService<IdentitySeeder>().SembrarAsync();
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Error al migrar la base de datos de Identity.");
+        logger.LogError(ex, "Error al migrar o sembrar la base de datos de Identity.");
     }
 }
 
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -84,6 +95,7 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
