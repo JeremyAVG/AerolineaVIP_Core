@@ -1,61 +1,35 @@
+using AerolineaVIP_Core.Models;
+using AerolineaVIP_Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Bson;
-using MongoDB.Driver;
-using AerolineaVIP_Core.Data;
-using AerolineaVIP_Core.Models;
 
 namespace AerolineaVIP_Core.Controllers
 {
-    [Authorize]
+    // Los datos de pasajeros solo los ve el personal (Superusuario, Administrador y Counter)
+    [Authorize(Roles = RolesSistema.PersonalInterno)]
     public class PasajerosController : Controller
     {
-        private readonly AerolineaMongoContext _context;
+        private readonly PasajerosService _pasajeros;
 
-        public PasajerosController(AerolineaMongoContext context)
+        public PasajerosController(PasajerosService pasajeros)
         {
-            _context = context;
+            _pasajeros = pasajeros;
         }
 
         // GET: Pasajeros
         public async Task<IActionResult> Index()
         {
-            var pasajeros = await _context.Pasajeros
-                .Find(Builders<Pasajero>.Filter.Empty)
-                .SortBy(p => p.apellidos)
-                .ToListAsync();
-
-            return View(pasajeros);
+            return View(await _pasajeros.ListarAsync());
         }
 
         // GET: Pasajeros/Details/5
         public async Task<IActionResult> Details(string id)
         {
-            if (string.IsNullOrEmpty(id) || !ObjectId.TryParse(id, out _))
-            {
-                return NotFound();
-            }
-
-            var pasajero = await _context.Pasajeros
-                .Find(p => p._id == id)
-                .FirstOrDefaultAsync();
-
+            var pasajero = await _pasajeros.ObtenerDetalleAsync(id);
             if (pasajero == null)
             {
                 return NotFound();
             }
-
-            var asignaciones = await _context.Asignaciones
-                .Find(a => a.pasajeroId == id)
-                .ToListAsync();
-
-            var idsVuelos = asignaciones.Select(a => a.vueloId).Distinct().ToList();
-            var vuelos = await _context.Vuelos
-                .Find(Builders<Vuelo>.Filter.In(v => v._id, idsVuelos))
-                .ToListAsync();
-
-            pasajero.CalcularViajes(asignaciones, vuelos);
-
             return View(pasajero);
         }
     }

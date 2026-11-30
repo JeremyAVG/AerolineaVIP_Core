@@ -4,6 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
+    // Coleccion "vuelos": ruta, frecuencia y aeronave embebidas (resumidas)
     [BsonIgnoreExtraElements]
     public partial class Vuelo
     {
@@ -12,13 +13,8 @@ namespace AerolineaVIP_Core.Models
         [BsonRepresentation(BsonType.ObjectId)]
         public string _id { get; set; } = default!;
         public int idSql { get; set; } = default!;
-
-        [Display(Name = "Fecha")]
         public DateTime fechaOperacion { get; set; } = default!;
-
-        [Display(Name = "Estado")]
         public string estado { get; set; } = default!;
-
         public RutaVuelo ruta { get; set; } = default!;
         public FrecuenciaVuelo frecuencia { get; set; } = default!;
         public AeronaveVuelo? aeronave { get; set; }
@@ -29,19 +25,11 @@ namespace AerolineaVIP_Core.Models
     {
         [BsonRepresentation(BsonType.ObjectId)]
         public string rutaId { get; set; } = default!;
+
+        [BsonRepresentation(BsonType.Decimal128)]
         public decimal tarifaReferencial { get; set; } = default!;
         public AeropuertoResumen origen { get; set; } = default!;
         public AeropuertoResumen destino { get; set; } = default!;
-    }
-
-    [BsonIgnoreExtraElements]
-    public class AeropuertoResumen
-    {
-        [BsonRepresentation(BsonType.ObjectId)]
-        public string aeropuertoId { get; set; } = default!;
-        public string codigoIATA { get; set; } = default!;
-        public string nombre { get; set; } = default!;
-        public string localidad { get; set; } = default!;
     }
 
     [BsonIgnoreExtraElements]

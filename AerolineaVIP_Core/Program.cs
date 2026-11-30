@@ -61,6 +61,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddScoped<IdentitySeeder>();
 builder.Services.AddScoped<CuentaService>();
 builder.Services.AddScoped<RolesService>();
+builder.Services.AddScoped<VuelosService>();
+builder.Services.AddScoped<PasajerosService>();
 
 builder.Services.AddControllersWithViews();
 

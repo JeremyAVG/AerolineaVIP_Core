@@ -1,10 +1,16 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
+    [ModelMetadataType(typeof(VueloMetadata))]
     public partial class Vuelo
     {
+        // RT-01: maximo 7 asientos por vuelo
+        public const int CapacidadMaximaPorVuelo = 7;
+
         private static readonly string[] Dias = { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
 
         [BsonIgnore]
@@ -94,6 +100,18 @@ namespace AerolineaVIP_Core.Models
                     })
                     .ToList();
         }
+    }
+
+    public class VueloMetadata
+    {
+        [Required(ErrorMessage = "La fecha del vuelo es obligatoria.")]
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha")]
+        public DateTime fechaOperacion { get; set; }
+
+        [Required(ErrorMessage = "El estado es obligatorio.")]
+        [Display(Name = "Estado")]
+        public string estado { get; set; } = default!;
     }
 
     public class AsientoVuelo
