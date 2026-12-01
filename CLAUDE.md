@@ -1,6 +1,6 @@
 # CLAUDE.md — Aerolínea VIP (AerolineaVIP_Core) · Segundo Parcial · Primera Entrega
 
-Guía para el asistente de IA que trabaje en este repo. Responde en español informal y concreto. Equipo: **Grupo 5** (Jeremy Vilaña y Amaro Caiza). Para el trabajo pendiente lee `HANDOFF_AMARO.md`.
+Guía para el asistente de IA que trabaje en este repo. Responde en español informal y concreto. Equipo: Jeremy Vilaña y Amaro Caiza (el número de grupo para la portada es el de la carpeta de Drive). Para el trabajo pendiente lee `HANDOFF_AMARO.md`.
 
 ## Qué es
 Sistema web **monolítico ASP.NET Core 9 MVC** (Razor, Bootstrap 5, jQuery) para compra, reserva y administración de pasajes de una aerolínea VIP (3 Embraer Phenom 300E, **7 asientos por vuelo**).
@@ -10,7 +10,7 @@ Sistema web **monolítico ASP.NET Core 9 MVC** (Razor, Bootstrap 5, jQuery) para
 - **Todo async/await** (restricción RT-09). Prohibido `.Result`, `.Wait()`, `Find(...).ToList()` síncrono.
 
 ## Entrega
-Parte I: **martes 1/dic/2026 07:00**. Se suben a la carpeta de Drive del grupo (`PRIMERA ENTREGA - PROYECTO SEGUNDO PARCIAL - GRUPO Nro XX`): **1 ZIP** (proyecto sin `bin/ obj/ packages/ .vs/ .git`, con `database/`) y **1 PDF** (portada «Primera Entrega — Segundo Parcial» con Grupo 5 y nombres completos + evaluación de DP-01 a DP-15). Repo de GitHub público con commits de ambos.
+Parte I: **martes 1/dic/2026 07:00**. Se suben a la carpeta de Drive del grupo (`PRIMERA ENTREGA - PROYECTO SEGUNDO PARCIAL - GRUPO Nro XX`): **1 ZIP** (proyecto sin `bin/ obj/ packages/ .vs/ .git`, con `database/`) y **1 PDF** (portada «Primera Entrega — Segundo Parcial» con el número de grupo que diga la carpeta de Drive y los nombres completos + evaluación de DP-01 a DP-15). Repo de GitHub público con commits de ambos.
 
 ## Los 16 puntos obligatorios del ZIP — estado
 Sí: 2 superusuario, 3 administrador, 4 roles, 5 usuarios iniciales, 6 asignación de roles (todo por código), 8 login usuario+contraseña, 9 registro con selección de rol, 12 dos BD con scripts en `database/`, 15 gestión de roles, 16 async en todo.
@@ -59,7 +59,7 @@ Quedan **embebidos** TramoItinerario, CheckIn, Pago y Comprobante; Auditoría es
 
 ## Pendientes
 - **Reemplazar los scripts de `database/` por los oficiales del docente si aparecen.** Las Instrucciones dicen que `Core_AerolineaVipIdentity.sql` e `Init_MongoDB_AerolineaVIP.js` los entrega el docente; el grupo los está pidiendo. Los actuales son versiones propias con esos nombres. Si llegan los oficiales: copiarlos a `database/`, ajustar `Colecciones.cs` + `AerolineaMongoContext.cs` + modelos (los `[BsonIgnoreExtraElements]` evitan roturas) y reescribir la justificación 11 vs 14.
-- Reparto: **Amaro** = CRUD completos, pantallas de compra (búsqueda, asientos, reserva, pago, check-in, comprobantes) y PDF de DP-01..15. **Jeremy** = Home, mapa de navegación, dashboard (MOD-12), Google y ZIP final. Siempre `git pull` antes de `git push`. Detalle en `HANDOFF_AMARO.md`.
+- Reparto vigente: **Amaro termina TODO lo que falta**, por prioridad: dashboard (MOD-12), login con Google (cada quien con sus propias claves en user-secrets), Home y mapa de navegación, CRUD completos, flujo de compra (búsqueda, asientos, reserva, pago, check-in, comprobantes), PDF (DP-01..15) y ZIP final. Siempre `git pull` antes de `git push`. Límite: **martes 1/dic/2026 07:00**. Detalle, presupuesto de tiempo y checklist de entrega en `HANDOFF_AMARO.md`.
 - Confirmar con el docente si además del ZIP y el PDF piden PPT (el Enunciado sec. 15 lo menciona).
 
 ## Comandos
