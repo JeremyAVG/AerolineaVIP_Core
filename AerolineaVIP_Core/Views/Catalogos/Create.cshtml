@@ -1,0 +1,14 @@
+@using AerolineaVIP_Core.Models
+@model Catalogo
+@{ ViewData["Title"] = "Crear código de catálogo"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="tipo" class="form-label">Tipo</label>
+        <select asp-for="tipo" class="form-select">@foreach (var t in Catalogo.TiposExtensibles) { <option value="@t">@t</option> }</select></div>
+    <div class="mb-3"><label asp-for="codigo" class="form-label">Código</label><input asp-for="codigo" class="form-control" /><span asp-validation-for="codigo" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="descripcion" class="form-label">Descripción</label><input asp-for="descripcion" class="form-control" /><span asp-validation-for="descripcion" class="text-danger"></span></div>
+    <div class="mb-3"><label><input type="checkbox" name="activo" value="true" checked="@(Model.activo != false)" /> Activo</label><input type="hidden" name="activo" value="false" /></div>
+    <button class="btn btn-primary" type="submit">Guardar</button> <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

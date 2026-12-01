@@ -3,6 +3,18 @@
     ViewData["Title"] = ViewData["EsReporte"] is true ? "Consultas y reportes" : "Dashboard administrativo";
 }
 <div class="page-heading"><span class="eyebrow">AEROLÍNEA VIP · ADMINISTRACIÓN</span><h1>@ViewData["Title"]</h1><p>Información operacional consultada directamente en MongoDB.</p></div>
+<form asp-action="Index" method="get" class="card p-3 mb-4" aria-label="Filtrar dashboard">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3"><label for="desde" class="form-label">Compras desde</label><input id="desde" name="desde" type="date" class="form-control" value="@ViewBag.Desde" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="hasta" class="form-label">Hasta</label><input id="hasta" name="hasta" type="date" class="form-control" value="@ViewBag.Hasta" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="estado" class="form-label">Estado de compra</label>
+            <select id="estado" name="estado" class="form-select"><option value="">Todos</option>
+            @foreach (var e in new[] { "PENDIENTE", "PAGADA", "ANULADA" }) { <option value="@e" selected="@(e == (string?)ViewBag.Estado)">@e</option> }
+            </select></div>
+        <div class="col-sm-6 col-lg-3 d-flex gap-2"><button class="btn btn-primary" type="submit">Filtrar</button><a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
+    </div>
+    <p class="small text-muted mb-0 mt-2">Sin fechas se muestran las compras de los últimos 30 días.</p>
+</form>
 <div class="row g-3 mb-4">
 @foreach (var indicador in (Dictionary<string, decimal>)ViewData["Indicadores"]!)
 {
@@ -11,7 +23,7 @@
 </div>
 <p class="text-muted">La ocupación corresponde a los asientos asignados en vuelos programados o confirmados con aeronave. Compras recientes incluye intentos aprobados y rechazados.</p>
 <div class="d-flex flex-wrap gap-2 mb-4">
-@foreach (var modulo in new[] { "Vuelos", "Aeronaves", "Aeropuertos", "Rutas", "Pasajeros" })
+@foreach (var modulo in new[] { "Vuelos", "Itinerarios", "Aeronaves", "Aeropuertos", "Rutas", "Pasajeros" })
 {
     <a class="btn btn-outline-primary" asp-controller="@modulo" asp-action="Index">@modulo</a>
 }
@@ -20,7 +32,7 @@
 <a class="btn btn-outline-primary" asp-controller="Reservas" asp-action="Index">Reservas</a>
 <a class="btn btn-outline-primary" asp-action="Reportes">Reportes</a>
 </div>
-<h2 class="h4">Últimas compras registradas</h2>
+<h2 class="h4">Compras del periodo (máximo 20)</h2>
 <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Fecha (UTC)</th><th>Reserva</th><th>Importe</th><th>Estado</th></tr></thead><tbody>
 @foreach (var compra in Model)
 {

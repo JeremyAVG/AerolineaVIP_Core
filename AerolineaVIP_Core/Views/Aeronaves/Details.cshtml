@@ -1,5 +1,12 @@
 @using AerolineaVIP_Core.Models
 @model Aeronave
-@{ ViewData["Title"] = "Detalle de aeronave"; }
-<h1>@ViewData["Title"]</h1><dl class="row"><dt class="col-sm-3">Matrícula</dt><dd class="col-sm-9">@Model.matricula</dd><dt class="col-sm-3">Modelo</dt><dd class="col-sm-9">@Model.ModeloTexto</dd><dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@Model.estado</dd></dl>
-<a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Editar</a> <a asp-action="Index">Volver</a>
+@{ ViewData["Title"] = "Detalle de aeronave"; var vuelos = (List<Vuelo>)ViewBag.Vuelos; }
+<h1>@ViewData["Title"]</h1>
+<dl class="row"><dt class="col-sm-3">Matrícula</dt><dd class="col-sm-9">@Model.matricula</dd><dt class="col-sm-3">Modelo</dt><dd class="col-sm-9">@Model.ModeloTexto</dd><dt class="col-sm-3">Estado operativo</dt><dd class="col-sm-9">@Model.estado</dd>
+<dt class="col-sm-3">Asientos</dt><dd class="col-sm-9">@Model.AsientosTexto</dd></dl>
+<p><a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Modificar estado</a> <a asp-action="Index" class="btn btn-outline-secondary">Volver</a></p>
+<h2 class="h5 mt-4">Asignaciones de vuelos (últimas 30)</h2>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fecha</th><th>Ruta</th><th>Horario</th><th>Estado</th><th></th></tr></thead><tbody>
+@foreach (var v in vuelos) { <tr><td>@v.DiaTexto @v.FechaTexto</td><td>@v.RutaTexto</td><td>@v.HorarioTexto</td><td>@v.estado</td><td><a asp-controller="Vuelos" asp-action="Details" asp-route-id="@v._id">Ver vuelo</a></td></tr> }
+</tbody></table></div>
+@if (!vuelos.Any()) { <p>Esta aeronave no tiene vuelos asignados.</p> }

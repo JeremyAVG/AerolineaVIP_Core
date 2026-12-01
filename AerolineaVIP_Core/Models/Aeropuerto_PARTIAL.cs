@@ -29,12 +29,12 @@ namespace AerolineaVIP_Core.Models
         public string codigoIATA { get; set; } = default!;
 
         [Required(ErrorMessage = "El nombre es obligatorio.")]
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Máximo 100 caracteres.")]
         [Display(Name = "Nombre")]
         public string nombre { get; set; } = default!;
 
         [Required(ErrorMessage = "La localidad es obligatoria.")]
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Máximo 100 caracteres.")]
         [Display(Name = "Localidad")]
         public string localidad { get; set; } = default!;
 

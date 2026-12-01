@@ -43,12 +43,12 @@ namespace AerolineaVIP_Core.Models
     public class ItinerarioMetadata
     {
         [Required(ErrorMessage = "La referencia es obligatoria.")]
-        [StringLength(30)]
+        [StringLength(30, ErrorMessage = "Máximo 30 caracteres.")]
         [Display(Name = "Referencia")]
         public string referencia { get; set; } = default!;
 
         [Required(ErrorMessage = "El nombre es obligatorio.")]
-        [StringLength(120)]
+        [StringLength(120, ErrorMessage = "Máximo 120 caracteres.")]
         [Display(Name = "Nombre")]
         public string nombre { get; set; } = default!;
 

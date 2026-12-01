@@ -17,18 +17,18 @@ public class PasajerosController : Controller
     public async Task<IActionResult> Details(string id) { var dato = await _pasajeros.ObtenerDetalleAsync(id); return dato == null ? NotFound() : View(dato); }
     private async Task CargarAsync() { ViewBag.Tipos = new SelectList(await _admin.TiposDocumentoAsync(), "codigo", "descripcion"); await Task.CompletedTask; }
 
-    [Authorize(Roles = RolesSistema.SuperYAdmin)]
+    [Authorize(Roles = RolesSistema.PersonalInterno)]
     public async Task<IActionResult> Create() { await CargarAsync(); return View(new Pasajero()); }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = RolesSistema.SuperYAdmin)]
+    [Authorize(Roles = RolesSistema.PersonalInterno)]
     public async Task<IActionResult> Create([Bind("_id,numeroDocumento,nombres,apellidos,fechaNacimiento,correo,telefono")] Pasajero dato, string tipoDocumentoCodigo) => await Guardar(dato, true, tipoDocumentoCodigo);
 
-    [Authorize(Roles = RolesSistema.SuperYAdmin)]
+    [Authorize(Roles = RolesSistema.PersonalInterno)]
     public async Task<IActionResult> Edit(string id) { var dato = await _admin.PasajeroAsync(id); if (dato == null) return NotFound(); await CargarAsync(); return View(dato); }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = RolesSistema.SuperYAdmin)]
+    [Authorize(Roles = RolesSistema.PersonalInterno)]
     public async Task<IActionResult> Edit(string id, [Bind("_id,numeroDocumento,nombres,apellidos,fechaNacimiento,correo,telefono")] Pasajero dato, string tipoDocumentoCodigo)
     {
         if (id != dato._id || !ObjectId.TryParse(id, out _)) return BadRequest();

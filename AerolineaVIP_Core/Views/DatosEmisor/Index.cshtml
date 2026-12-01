@@ -1,0 +1,14 @@
+@using AerolineaVIP_Core.Models
+@model DatosEmisor
+@{ ViewData["Title"] = "Datos del emisor"; }
+<h1>@ViewData["Title"]</h1>
+<p>Estos datos aparecen en los comprobantes académicos (DP-05). No constituyen información tributaria válida.</p>
+<dl class="row">
+    <dt class="col-sm-3">Nombre comercial</dt><dd class="col-sm-9">@Model.nombreComercial</dd>
+    <dt class="col-sm-3">Identificación</dt><dd class="col-sm-9">@Model.identificacion</dd>
+    <dt class="col-sm-3">Dirección</dt><dd class="col-sm-9">@Model.direccion</dd>
+    <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9">@(Model.telefono ?? "—")</dd>
+    <dt class="col-sm-3">Correo</dt><dd class="col-sm-9">@(Model.correo ?? "—")</dd>
+    <dt class="col-sm-3">Leyenda</dt><dd class="col-sm-9">@Model.leyendaComprobante</dd>
+</dl>
+<a asp-action="Edit" class="btn btn-primary">Editar</a>

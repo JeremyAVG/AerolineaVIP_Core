@@ -1,0 +1,31 @@
+@model List<(string Grupo, int Reservas, int Pasajeros, decimal Vendido, decimal Reembolsado)>
+@{
+    ViewData["Title"] = "Consultas y reportes";
+    var nombres = new Dictionary<string, string> { ["ruta"] = "Ruta", ["vuelo"] = "Vuelo", ["estado"] = "Estado de reserva", ["dia"] = "Día de creación" };
+}
+<div class="page-heading"><span class="eyebrow">AEROLÍNEA VIP · ADMINISTRACIÓN</span><h1>Consultas y reportes administrativos</h1><p>Reservas creadas en el rango indicado (por defecto, últimos 30 días). Importes en USD, exclusivamente simulados.</p></div>
+<form asp-action="Reportes" method="get" class="card p-3 mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3"><label for="desde" class="form-label">Desde</label><input id="desde" name="desde" type="date" class="form-control" value="@ViewBag.Desde" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="hasta" class="form-label">Hasta</label><input id="hasta" name="hasta" type="date" class="form-control" value="@ViewBag.Hasta" /></div>
+        <div class="col-sm-6 col-lg-3"><label for="agrupacion" class="form-label">Agrupar por</label>
+            <select id="agrupacion" name="agrupacion" class="form-select">
+                @foreach (var n in nombres) { <option value="@n.Key" selected="@(n.Key == (string)ViewBag.Agrupacion)">@n.Value</option> }
+            </select></div>
+        <div class="col-sm-6 col-lg-3 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Actualizar resultados</button>
+            <a class="btn btn-outline-primary" asp-action="ExportarCsv" asp-route-desde="@ViewBag.Desde" asp-route-hasta="@ViewBag.Hasta" asp-route-agrupacion="@ViewBag.Agrupacion">Exportar CSV</a>
+        </div>
+    </div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th>@nombres[(string)ViewBag.Agrupacion]</th><th class="text-end">Reservas</th><th class="text-end">Pasajeros activos</th><th class="text-end">Vendido</th><th class="text-end">Reembolsado</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model)
+    {
+        <tr><td>@f.Grupo</td><td class="text-end">@f.Reservas</td><td class="text-end">@f.Pasajeros</td><td class="text-end">$ @f.Vendido.ToString("N2")</td><td class="text-end">$ @f.Reembolsado.ToString("N2")</td></tr>
+    }
+    </tbody>
+</table></div>
+@if (!Model.Any()) { <p>No hay reservas en el rango seleccionado.</p> }
+<p><a asp-action="Index">Volver al dashboard</a></p>

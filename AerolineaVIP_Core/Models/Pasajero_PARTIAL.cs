@@ -78,12 +78,12 @@ namespace AerolineaVIP_Core.Models
         public string numeroDocumento { get; set; } = default!;
 
         [Required(ErrorMessage = "Los nombres son obligatorios.")]
-        [StringLength(80)]
+        [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
         [Display(Name = "Nombres")]
         public string nombres { get; set; } = default!;
 
         [Required(ErrorMessage = "Los apellidos son obligatorios.")]
-        [StringLength(80)]
+        [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
         [Display(Name = "Apellidos")]
         public string apellidos { get; set; } = default!;
 

@@ -9,6 +9,14 @@ namespace AerolineaVIP_Core.Services;
 // desde los registros existentes: el formulario no decide los datos relacionados.
 public class AdministracionService(AerolineaMongoContext db)
 {
+    // DP-03 y DP-10: parámetro de preparación entre operaciones y tiempo mínimo de conexión
+    public const int MinutosPreparacion = 60;
+    public const int MinutosConexion = 60;
+
+    // Pantalla 19: revisar asignaciones (vuelos) de una aeronave
+    public Task<List<Vuelo>> VuelosDeAeronaveAsync(string id) =>
+        db.Vuelos.Find(v => v.aeronave != null && v.aeronave.aeronaveId == id).SortByDescending(v => v.fechaOperacion).Limit(30).ToListAsync();
+
     public Task<List<Aeropuerto>> AeropuertosAsync() => db.Aeropuertos.Find(_ => true).SortBy(x => x.codigoIATA).ToListAsync();
     public Task<List<Aeronave>> AeronavesAsync() => db.Aeronaves.Find(_ => true).SortBy(x => x.matricula).ToListAsync();
     public Task<List<Ruta>> RutasAsync() => db.Rutas.Find(_ => true).ToListAsync();
@@ -118,8 +126,11 @@ public class AdministracionService(AerolineaMongoContext db)
         dato.aeronave = new AeronaveVuelo { aeronaveId = avion._id, matricula = avion.matricula, fabricante = avion.modelo.fabricante, modelo = avion.modelo.nombre, capacidadAsientos = avion.modelo.capacidadAsientos };
         var otros = await db.Vuelos.Find(v => v._id != dato._id && v.fechaOperacion == dato.fechaOperacion && v.aeronave != null && v.aeronave.aeronaveId == avion._id && v.estado != "CANCELADO").ToListAsync();
         var salida = TimeOnly.Parse(frecuencia.horaSalida); var llegada = TimeOnly.Parse(frecuencia.horaLlegada);
-        if (llegada <= salida || otros.Any(v => salida < TimeOnly.Parse(v.frecuencia.horaLlegada) && llegada > TimeOnly.Parse(v.frecuencia.horaSalida)))
-            throw new InvalidOperationException("La aeronave tiene un horario superpuesto o las horas de llegada no son válidas.");
+        if (llegada <= salida) throw new InvalidOperationException("La hora de llegada debe ser posterior a la salida.");
+        // DP-03: al menos 60 minutos de preparación entre la llegada de un vuelo y la siguiente salida de la misma aeronave
+        var preparacion = TimeSpan.FromMinutes(MinutosPreparacion);
+        if (otros.Any(v => salida.ToTimeSpan() < TimeOnly.Parse(v.frecuencia.horaLlegada).ToTimeSpan() + preparacion && llegada.ToTimeSpan() + preparacion > TimeOnly.Parse(v.frecuencia.horaSalida).ToTimeSpan()))
+            throw new InvalidOperationException($"La aeronave tiene otro vuelo superpuesto o sin los {MinutosPreparacion} minutos de preparación entre operaciones.");
         await GuardarAsync(db.Vuelos, dato, dato._id, nuevo);
     }
 
@@ -132,6 +143,55 @@ public class AdministracionService(AerolineaMongoContext db)
         if (nuevo) { dato._id = ObjectId.GenerateNewId().ToString(); dato.idSql = await SiguienteAsync(db.Pasajeros); dato.fechaRegistro = DateTime.UtcNow; }
         else { var anterior = await PasajeroAsync(dato._id) ?? throw new InvalidOperationException("Pasajero inexistente."); dato.idSql = anterior.idSql; dato.fechaRegistro = anterior.fechaRegistro; }
         await GuardarAsync(db.Pasajeros, dato, dato._id, nuevo);
+    }
+
+    // ---- Catálogos (punto 7: CRUD de entidades administrables)
+    public Task<List<Catalogo>> CatalogosAsync(string? tipo) =>
+        db.Catalogos.Find(string.IsNullOrWhiteSpace(tipo) ? Builders<Catalogo>.Filter.Empty : Builders<Catalogo>.Filter.Eq(c => c.tipo, tipo)).SortBy(c => c.tipo).ThenBy(c => c.codigo).ToListAsync();
+    public async Task<List<string>> TiposCatalogoAsync() => (await db.Catalogos.Distinct(c => c.tipo, Builders<Catalogo>.Filter.Empty).ToListAsync()).OrderBy(t => t).ToList();
+    public Task<Catalogo?> CatalogoAsync(string? id) => ObtenerAsync(db.Catalogos, id);
+
+    public async Task GuardarCatalogoAsync(Catalogo dato, bool nuevo)
+    {
+        if (nuevo)
+        {
+            if (!Catalogo.TiposExtensibles.Contains(dato.tipo)) throw new InvalidOperationException("Solo se agregan códigos a los catálogos de tipo de documento y marca de tarjeta.");
+            dato._id = ObjectId.GenerateNewId().ToString();
+            dato.codigo = dato.codigo.Trim().ToUpperInvariant();
+            dato.ocupaInventario = null; dato.activa = null;
+            dato.activo ??= true;
+        }
+        else
+        {
+            // Tipo, código y comportamiento de inventario no cambian: el sistema depende de ellos
+            var anterior = await CatalogoAsync(dato._id) ?? throw new InvalidOperationException("Catálogo inexistente.");
+            anterior.descripcion = dato.descripcion.Trim();
+            if (anterior.EsExtensible) anterior.activo = dato.activo ?? true;
+            dato = anterior;
+        }
+        await GuardarAsync(db.Catalogos, dato, dato._id, nuevo);
+    }
+
+    public async Task EliminarCatalogoAsync(string id)
+    {
+        var dato = await CatalogoAsync(id) ?? throw new InvalidOperationException("Catálogo inexistente.");
+        if (!dato.EsExtensible) throw new InvalidOperationException("Los estados del sistema no se eliminan; solo puede editarse su descripción.");
+        if (dato.tipo == "TipoDocumentoIdentidad" && await db.Pasajeros.Find(p => p.tipoDocumento.codigo == dato.codigo).AnyAsync())
+            throw new InvalidOperationException("El tipo de documento está registrado en pasajeros. Puede marcarlo como inactivo.");
+        if (dato.tipo == "MarcaTarjeta" && await db.Compras.Find(Builders<Compra>.Filter.ElemMatch(c => c.pagos, p => p.marcaTarjeta == dato.codigo)).AnyAsync())
+            throw new InvalidOperationException("La marca está registrada en pagos. Puede marcarla como inactiva.");
+        await db.Catalogos.DeleteOneAsync(c => c._id == id);
+    }
+
+    // ---- Datos del emisor (DP-05): un solo documento, solo consulta y edición
+    public Task<DatosEmisor?> EmisorAsync() => db.DatosEmisor.Find(Builders<DatosEmisor>.Filter.Empty).FirstOrDefaultAsync()!;
+
+    public async Task GuardarEmisorAsync(DatosEmisor dato)
+    {
+        var anterior = await EmisorAsync() ?? throw new InvalidOperationException("No existe el documento del emisor. Ejecute el script de MongoDB.");
+        if (dato._id != anterior._id) throw new InvalidOperationException("Registro de emisor no válido.");
+        dato.idSql = anterior.idSql;
+        await GuardarAsync(db.DatosEmisor, dato, dato._id, false);
     }
 
     public Task<List<Catalogo>> TiposDocumentoAsync() => db.Catalogos.Find(c => c.tipo == "TipoDocumentoIdentidad").ToListAsync();
@@ -151,7 +211,9 @@ public class AdministracionService(AerolineaMongoContext db)
             var anterior = porId[dato.tramos[i - 1].vueloId]; var siguiente = porId[dato.tramos[i].vueloId];
             var llegada = anterior.fechaOperacion.Date.Add(TimeOnly.Parse(anterior.frecuencia.horaLlegada).ToTimeSpan());
             var salida = siguiente.fechaOperacion.Date.Add(TimeOnly.Parse(siguiente.frecuencia.horaSalida).ToTimeSpan());
-            if (salida <= llegada) throw new InvalidOperationException("Cada tramo debe salir después de la llegada del anterior.");
+            if (salida < llegada.AddMinutes(MinutosConexion)) throw new InvalidOperationException($"Cada conexión necesita al menos {MinutosConexion} minutos entre la llegada y la siguiente salida.");
+            // DP-10: la conexión se opera con la misma aeronave
+            if (anterior.aeronave?.aeronaveId != siguiente.aeronave?.aeronaveId) throw new InvalidOperationException("Los tramos de un itinerario deben operarse con la misma aeronave.");
         }
         if (nuevo) { dato._id = ObjectId.GenerateNewId().ToString(); dato.idSql = await SiguienteAsync(db.Itinerarios); }
         else { var anterior = await ItinerarioAsync(dato._id) ?? throw new InvalidOperationException("Itinerario inexistente."); dato.idSql = anterior.idSql; }

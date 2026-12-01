@@ -1,0 +1,16 @@
+@using AerolineaVIP_Core.Models
+@model Catalogo
+@{ ViewData["Title"] = "Editar catálogo"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="_id" type="hidden" /><input asp-for="tipo" type="hidden" /><input asp-for="codigo" type="hidden" />
+    <p><strong>@Model.tipo</strong> · código <strong>@Model.codigo</strong> (no se modifica porque el sistema depende de él)</p>
+    <div class="mb-3"><label asp-for="descripcion" class="form-label">Descripción</label><input asp-for="descripcion" class="form-control" /><span asp-validation-for="descripcion" class="text-danger"></span></div>
+    @if (Model.EsExtensible)
+    {
+        <div class="mb-3"><label><input type="checkbox" name="activo" value="true" checked="@(Model.activo != false)" /> Activo</label><input type="hidden" name="activo" value="false" /></div>
+    }
+    <button class="btn btn-primary" type="submit">Guardar</button> <a asp-action="Index" asp-route-tipo="@Model.tipo" class="btn btn-outline-secondary">Volver</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

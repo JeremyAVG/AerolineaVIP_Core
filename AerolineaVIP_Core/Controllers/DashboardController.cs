@@ -8,18 +8,22 @@ namespace AerolineaVIP_Core.Controllers;
 [Authorize(Roles = RolesSistema.SuperYAdmin)]
 public class DashboardController(DashboardService dashboard) : Controller
 {
-    public async Task<IActionResult> Index()
+    // Pantalla 17: panel del administrador con filtros de fecha y estado
+    public async Task<IActionResult> Index(DateTime? desde, DateTime? hasta, string? estado)
     {
-        var datos = await dashboard.ObtenerAsync();
+        var datos = await dashboard.ObtenerAsync(desde, hasta, estado);
         ViewData["Indicadores"] = datos.Indicadores;
+        ViewBag.Desde = desde?.ToString("yyyy-MM-dd"); ViewBag.Hasta = hasta?.ToString("yyyy-MM-dd"); ViewBag.Estado = estado;
         return View(datos.Compras);
     }
 
-    public async Task<IActionResult> Reportes()
+    // Pantalla 21: consultas y reportes administrativos
+    public async Task<IActionResult> Reportes(DateTime? desde, DateTime? hasta, string? agrupacion)
     {
-        var datos = await dashboard.ObtenerAsync();
-        ViewData["Indicadores"] = datos.Indicadores;
-        ViewData["EsReporte"] = true;
-        return View("Index", datos.Compras);
+        ViewBag.Desde = desde?.ToString("yyyy-MM-dd"); ViewBag.Hasta = hasta?.ToString("yyyy-MM-dd"); ViewBag.Agrupacion = DashboardService.Agrupaciones.Contains(agrupacion) ? agrupacion : "ruta";
+        return View(await dashboard.ReporteAsync(desde, hasta, agrupacion));
     }
+
+    public async Task<IActionResult> ExportarCsv(DateTime? desde, DateTime? hasta, string? agrupacion) =>
+        File(await dashboard.ReporteCsvAsync(desde, hasta, agrupacion), "text/csv", "reporte_aerolinea_vip.csv");
 }

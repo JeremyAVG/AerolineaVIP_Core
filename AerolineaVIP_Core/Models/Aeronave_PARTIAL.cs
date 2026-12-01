@@ -8,6 +8,9 @@ namespace AerolineaVIP_Core.Models
     [ModelMetadataType(typeof(AeronaveMetadata))]
     public partial class Aeronave
     {
+        [BsonIgnore, ValidateNever]
+        public string AsientosTexto => string.Join(" · ", asientos.OrderBy(a => a.numeroAsiento).Select(a => a.codigo));
+
         // RT-01: la flota se limita a aeronaves de maximo 7 asientos
         public const int CapacidadMaxima = 7;
 
@@ -27,7 +30,7 @@ namespace AerolineaVIP_Core.Models
     public class AeronaveMetadata
     {
         [Required(ErrorMessage = "La matrícula es obligatoria.")]
-        [StringLength(20)]
+        [StringLength(20, ErrorMessage = "Máximo 20 caracteres.")]
         [Display(Name = "Matrícula")]
         public string matricula { get; set; } = default!;
 

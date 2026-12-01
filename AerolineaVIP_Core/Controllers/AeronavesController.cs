@@ -14,7 +14,13 @@ public class AeronavesController : Controller
     
     public AeronavesController(AdministracionService admin) { _admin = admin; }
     public async Task<IActionResult> Index() => View(await _admin.AeronavesAsync());
-    public async Task<IActionResult> Details(string id) { var dato = await _admin.AeronaveAsync(id); return dato == null ? NotFound() : View(dato); }
+    public async Task<IActionResult> Details(string id)
+    {
+        var dato = await _admin.AeronaveAsync(id);
+        if (dato == null) return NotFound();
+        ViewBag.Vuelos = await _admin.VuelosDeAeronaveAsync(dato._id);
+        return View(dato);
+    }
     private async Task CargarAsync() {  await Task.CompletedTask; }
 
     

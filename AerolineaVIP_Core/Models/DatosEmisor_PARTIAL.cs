@@ -14,17 +14,17 @@ namespace AerolineaVIP_Core.Models
     public class DatosEmisorMetadata
     {
         [Required(ErrorMessage = "El nombre comercial es obligatorio.")]
-        [StringLength(120)]
+        [StringLength(120, ErrorMessage = "Máximo 120 caracteres.")]
         [Display(Name = "Nombre comercial")]
         public string nombreComercial { get; set; } = default!;
 
         [Required(ErrorMessage = "La identificación es obligatoria.")]
-        [StringLength(20)]
+        [StringLength(40, ErrorMessage = "Máximo 40 caracteres.")]
         [Display(Name = "Identificación")]
         public string identificacion { get; set; } = default!;
 
         [Required(ErrorMessage = "La dirección es obligatoria.")]
-        [StringLength(200)]
+        [StringLength(200, ErrorMessage = "Máximo 200 caracteres.")]
         [Display(Name = "Dirección")]
         public string direccion { get; set; } = default!;
 

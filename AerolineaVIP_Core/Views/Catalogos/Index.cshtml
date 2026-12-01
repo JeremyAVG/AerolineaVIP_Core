@@ -1,0 +1,19 @@
+@using AerolineaVIP_Core.Models
+@model IEnumerable<Catalogo>
+@{ ViewData["Title"] = "Catálogos"; var tipos = (List<string>)ViewBag.Tipos; }
+<h1>Catálogos</h1>
+<p>Los estados del sistema solo admiten cambios de descripción. Los tipos de documento y las marcas de tarjeta se pueden ampliar.</p>
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-lg-4"><label for="tipo" class="form-label">Tipo de catálogo</label>
+        <select id="tipo" name="tipo" class="form-select"><option value="">Todos</option>
+        @foreach (var t in tipos) { <option value="@t" selected="@(t == (string?)ViewBag.Tipo)">@t</option> }
+        </select></div>
+    <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Filtrar</button> <a asp-action="Create" asp-route-tipo="@ViewBag.Tipo" class="btn btn-primary">Crear</a></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Tipo</th><th>Código</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@foreach (var item in Model)
+{
+    <tr><td>@item.tipo</td><td>@item.codigo</td><td>@item.descripcion</td><td>@item.ActivoTexto</td>
+    <td><a asp-action="Details" asp-route-id="@item._id">Detalles</a> · <a asp-action="Edit" asp-route-id="@item._id">Editar</a>@if (item.EsExtensible) { <span> · </span><a asp-action="Delete" asp-route-id="@item._id">Eliminar</a> }</td></tr>
+}
+</tbody></table></div>

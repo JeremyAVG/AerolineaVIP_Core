@@ -1,0 +1,12 @@
+@using AerolineaVIP_Core.Models
+@model Catalogo
+@{ ViewData["Title"] = "Detalle de catálogo"; }
+<h1>@ViewData["Title"]</h1>
+<dl class="row">
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@Model.tipo</dd>
+    <dt class="col-sm-3">Código</dt><dd class="col-sm-9">@Model.codigo</dd>
+    <dt class="col-sm-3">Descripción</dt><dd class="col-sm-9">@Model.descripcion</dd>
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@Model.ActivoTexto</dd>
+    @if (Model.ocupaInventario != null) { <dt class="col-sm-3">Ocupa asiento</dt><dd class="col-sm-9">@(Model.OcupaAsiento ? "Sí" : "No")</dd> }
+</dl>
+<a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Editar</a> <a asp-action="Index" asp-route-tipo="@Model.tipo">Volver</a>
