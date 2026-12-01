@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson.Serialization.Attributes;
@@ -7,10 +8,10 @@ namespace AerolineaVIP_Core.Models
     [ModelMetadataType(typeof(ItinerarioMetadata))]
     public partial class Itinerario
     {
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public bool EstaActivo => estado == "ACTIVO";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public int CantidadTramos => tramos.Count;
 
         // RF-052: los tramos se muestran siempre en su orden correcto

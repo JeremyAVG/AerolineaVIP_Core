@@ -1,0 +1,10 @@
+@using AerolineaVIP_Core.Models
+@model Pasajero
+@{ ViewData["Title"] = "Eliminar pasajero"; }
+<h1>@ViewData["Title"]</h1>
+<div asp-validation-summary="All" class="text-danger"></div>
+<p>¿Desea eliminar <strong>@Model.NombreCompleto</strong>? Si existe información relacionada se conservará el registro.</p>
+<form asp-action="Delete" asp-route-id="@Model._id" method="post">
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</form>

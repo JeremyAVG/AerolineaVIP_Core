@@ -166,7 +166,16 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
                     if (result.Succeeded)
                     {
                         // Cuenta creada por proveedor externo: siempre Pasajero (lo decide el servidor)
-                        await _cuentaService.AsignarRolPublicoAsync(user);
+                        var rolAsignado = await _cuentaService.AsignarRolPublicoAsync(user);
+                        if (!rolAsignado.Succeeded)
+                        {
+                            await _userManager.DeleteAsync(user);
+                            foreach (var error in rolAsignado.Errors)
+                                ModelState.AddModelError(string.Empty, error.Description);
+                            ProviderDisplayName = info.ProviderDisplayName;
+                            ReturnUrl = returnUrl;
+                            return Page();
+                        }
 
                         _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 

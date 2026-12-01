@@ -1,0 +1,5 @@
+@using AerolineaVIP_Core.Models
+@model Ruta
+@{ ViewData["Title"] = "Detalle de ruta"; }
+<h1>@ViewData["Title"]</h1><dl class="row"><dt class="col-sm-3">Ruta</dt><dd class="col-sm-9">@Model.RutaTexto</dd><dt class="col-sm-3">Tarifa</dt><dd class="col-sm-9">@Model.TarifaTexto</dd><dt class="col-sm-3">Frecuencias</dt><dd class="col-sm-9">@Model.DiasTexto</dd><dt>Frecuencias</dt><dd><ul>@foreach (var f in Model.frecuencias) { <li>Día @f.diaSemana · @f.horaSalida - @f.horaLlegada · @(f.activa ? "Activa" : "Inactiva")</li> }</ul></dd></dl>
+<a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Editar</a> <a asp-action="Index">Volver</a>

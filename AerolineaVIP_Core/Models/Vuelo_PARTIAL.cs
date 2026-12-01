@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,52 +14,52 @@ namespace AerolineaVIP_Core.Models
 
         private static readonly string[] Dias = { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public int AsientosOcupados { get; set; }
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public List<AsientoVuelo> Asientos { get; set; } = new();
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public decimal Precio => ruta.tarifaReferencial;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string PrecioTexto => "$ " + Precio.ToString("N2", CultureInfo.InvariantCulture);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string RutaTexto => ruta.origen.codigoIATA + " → " + ruta.destino.codigoIATA;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string OrigenTexto => ruta.origen.nombre + " (" + ruta.origen.localidad + ")";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string DestinoTexto => ruta.destino.nombre + " (" + ruta.destino.localidad + ")";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string FechaTexto => fechaOperacion.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string DiaTexto => frecuencia.diaSemana >= 1 && frecuencia.diaSemana <= 7 ? Dias[frecuencia.diaSemana] : "";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string HorarioTexto => Hora(frecuencia.horaSalida) + " - " + Hora(frecuencia.horaLlegada);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public bool TieneAeronave => aeronave != null;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string AeronaveTexto => aeronave == null ? "Sin aeronave asignada" : aeronave.matricula + " · " + aeronave.fabricante + " " + aeronave.modelo;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public int? Capacidad => aeronave?.capacidadAsientos;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public int? AsientosDisponibles => aeronave == null ? null : Math.Max(0, aeronave.capacidadAsientos - AsientosOcupados);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string DisponibilidadTexto => AsientosDisponibles == null ? "Sin aeronave" : AsientosDisponibles + " de " + Capacidad;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string ClaseDisponibilidad => AsientosDisponibles == null ? "text-bg-secondary" : AsientosDisponibles == 0 ? "text-bg-danger" : "text-bg-success";
 
         private static string Hora(string hora)

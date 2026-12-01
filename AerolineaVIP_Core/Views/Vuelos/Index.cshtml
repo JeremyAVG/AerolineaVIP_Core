@@ -6,6 +6,11 @@
 }
 
 <h1>Vuelos</h1>
+<div asp-validation-summary="All" class="text-danger"></div>
+@if (User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador)) {
+<p><a asp-action="Create" class="btn btn-primary">Crear</a></p>
+}
+
 
 <table class="table table-hover align-middle">
     <thead>
@@ -32,6 +37,12 @@
             <td>@Html.DisplayFor(modelItem => item.estado)</td>
             <td>
                 <a asp-action="Details" asp-route-id="@item._id">Detalle</a>
+@if (User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador)) {
+<span> · </span><a asp-action="Edit" asp-route-id="@item._id">Editar</a><span> · </span><a asp-action="Delete" asp-route-id="@item._id">Eliminar</a>
+}
+@if (item.AsientosDisponibles > 0 && (item.estado == "PROGRAMADO" || item.estado == "CONFIRMADO")) {
+<a asp-controller="Reservas" asp-action="Create" asp-route-vueloId="@item._id" class="btn btn-sm btn-primary">Reservar</a>
+}
             </td>
         </tr>
 }

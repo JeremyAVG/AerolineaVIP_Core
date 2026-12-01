@@ -20,6 +20,8 @@ namespace AerolineaVIP_Core.Models
 
         [BsonRepresentation(BsonType.Decimal128)]
         public decimal importe { get; set; }
+        [BsonRepresentation(BsonType.Decimal128)]
+        public decimal? importeReembolso { get; set; }
         public string moneda { get; set; } = "USD";
         public string estado { get; set; } = default!;
         public string claveIdempotencia { get; set; } = default!;

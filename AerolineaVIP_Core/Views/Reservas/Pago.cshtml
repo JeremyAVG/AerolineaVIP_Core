@@ -1,0 +1,11 @@
+@model Reserva
+@{ ViewData["Title"] = "Pago simulado"; }
+<h1>Pago simulado</h1>
+<p>Reserva @Model.CodigoTexto. Operación académica en USD. Use únicamente datos ficticios.</p>
+<p>Ingrese solo los últimos cuatro dígitos de una tarjeta ficticia. <strong>0000</strong> produce un rechazo; otro valor de cuatro dígitos produce aprobación.</p>
+<form asp-action="Pago" method="post" class="row g-3">
+    <input type="hidden" name="id" value="@Model._id" />
+    <div class="col-md-6"><label for="titular" class="form-label">Titular ficticio</label><input id="titular" name="titular" class="form-control" maxlength="100" required autocomplete="off" /></div>
+    <div class="col-md-6"><label for="ultimosCuatro" class="form-label">Últimos cuatro dígitos ficticios</label><input id="ultimosCuatro" name="ultimosCuatro" class="form-control" pattern="[0-9]{4}" minlength="4" maxlength="4" required inputmode="numeric" autocomplete="off" /></div>
+    <div class="col-12"><button class="btn btn-primary">Procesar pago simulado</button> <a asp-action="Details" asp-route-id="@Model._id">Volver</a></div>
+</form>

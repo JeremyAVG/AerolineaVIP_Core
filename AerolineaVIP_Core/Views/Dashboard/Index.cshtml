@@ -1,0 +1,30 @@
+@model IEnumerable<AerolineaVIP_Core.Models.Compra>
+@{
+    ViewData["Title"] = ViewData["EsReporte"] is true ? "Consultas y reportes" : "Dashboard administrativo";
+}
+<div class="page-heading"><span class="eyebrow">AEROLÍNEA VIP · ADMINISTRACIÓN</span><h1>@ViewData["Title"]</h1><p>Información operacional consultada directamente en MongoDB.</p></div>
+<div class="row g-3 mb-4">
+@foreach (var indicador in (Dictionary<string, decimal>)ViewData["Indicadores"]!)
+{
+    <div class="col-sm-6 col-lg"><div class="card h-100 p-3"><span class="text-muted">@indicador.Key</span><strong class="display-6">@indicador.Value</strong></div></div>
+}
+</div>
+<p class="text-muted">La ocupación corresponde a los asientos asignados en vuelos programados o confirmados con aeronave. Compras recientes incluye intentos aprobados y rechazados.</p>
+<div class="d-flex flex-wrap gap-2 mb-4">
+@foreach (var modulo in new[] { "Vuelos", "Aeronaves", "Aeropuertos", "Rutas", "Pasajeros" })
+{
+    <a class="btn btn-outline-primary" asp-controller="@modulo" asp-action="Index">@modulo</a>
+}
+<a class="btn btn-outline-primary" asp-controller="Roles" asp-action="Usuarios">Usuarios</a>
+<a class="btn btn-outline-primary" asp-controller="Roles" asp-action="Index">Roles</a>
+<a class="btn btn-outline-primary" asp-controller="Reservas" asp-action="Index">Reservas</a>
+<a class="btn btn-outline-primary" asp-action="Reportes">Reportes</a>
+</div>
+<h2 class="h4">Últimas compras registradas</h2>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Fecha (UTC)</th><th>Reserva</th><th>Importe</th><th>Estado</th></tr></thead><tbody>
+@foreach (var compra in Model)
+{
+    <tr><td>@compra.fechaCompra.ToString("dd/MM/yyyy HH:mm")</td><td><a asp-controller="Reservas" asp-action="Details" asp-route-id="@compra.reservaId">@compra.reservaId</a></td><td>@compra.importe.ToString("N2") @compra.moneda</td><td>@compra.estado</td></tr>
+}
+</tbody></table></div>
+@if (!Model.Any()) { <p>No hay compras registradas.</p> }

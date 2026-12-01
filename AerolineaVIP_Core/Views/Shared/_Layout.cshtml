@@ -1,85 +1,51 @@
+﻿@using AerolineaVIP_Core.Models
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Aerolínea VIP</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/AerolineaVIP_Core.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Aerolínea VIP</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
-                                    Inicio
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Vuelos" asp-action="Index">
-                                    Vuelos
-                                </a>
-                            </li>
-
-                            @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador") || User.IsInRole("Counter"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Pasajeros" asp-action="Index">
-                                        Pasajeros
-                                    </a>
-                                </li>
-                            }
-
-                            @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">
-                                        Roles
-                                    </a>
-                                </li>
-                            }
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">
-                                    Iniciar sesión para continuar
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Aerolínea VIP - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+<header><nav class="navbar navbar-expand-lg navbar-dark navbar-vip mb-4"><div class="container">
+    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">✈ AEROLÍNEA <span class="marca-vip">VIP</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menuPrincipal"><ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Vuelos" asp-action="Index">Buscar vuelos</a></li>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Mis viajes</a><ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-area="" asp-controller="Reservas" asp-action="Index">Reservas y compras</a></li>
+                <li><a class="dropdown-item" asp-area="" asp-controller="Reservas" asp-action="Index">Check-in y comprobantes</a></li>
+            </ul></li>
+        }
+        @if (User.IsInRole(RolesSistema.Counter) || User.IsInRole(RolesSistema.Administrador) || User.IsInRole(RolesSistema.Superusuario))
+        {
+            <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Asistencia</a><ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-area="" asp-controller="Pasajeros" asp-action="Index">Pasajeros</a></li>
+                <li><a class="dropdown-item" asp-area="" asp-controller="Reservas" asp-action="Index">Consulta de reservas</a></li>
+            </ul></li>
+        }
+        @if (User.IsInRole(RolesSistema.Administrador) || User.IsInRole(RolesSistema.Superusuario))
+        {
+            <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administración</a><ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                @foreach (var modulo in new[] { "Vuelos", "Aeronaves", "Aeropuertos", "Rutas", "Itinerarios" })
+                { <li><a class="dropdown-item" asp-area="" asp-controller="@modulo" asp-action="Index">@modulo</a></li> }
+                <li><a class="dropdown-item" asp-area="" asp-controller="Roles" asp-action="Usuarios">Usuarios</a></li>
+                <li><a class="dropdown-item" asp-area="" asp-controller="Roles" asp-action="Index">Roles</a></li>
+                <li><a class="dropdown-item" asp-area="" asp-controller="Dashboard" asp-action="Reportes">Consultas y reportes</a></li>
+            </ul></li>
+        }
+    </ul><partial name="_LoginPartial" /></div>
+</div></nav></header>
+<div class="container"><main role="main" class="pb-5"><partial name="_Mensajes" />@RenderBody()</main></div>
+<footer class="border-top py-4 text-muted"><div class="container d-flex flex-wrap justify-content-between"><span>© 2026 · Aerolínea VIP · Ecuador</span><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a></div></footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body></html>

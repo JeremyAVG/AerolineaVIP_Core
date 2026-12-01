@@ -1,0 +1,6 @@
+@using AerolineaVIP_Core.Models
+@model Itinerario
+@{ ViewData["Title"] = "Detalle de itinerario"; }
+<h1>@Model.nombre</h1><p>@Model.referencia · @Model.estado</p>
+<ol>@foreach (var tramo in Model.TramosOrdenados()) { <li><a asp-controller="Vuelos" asp-action="Details" asp-route-id="@tramo.vueloId">Consultar vuelo del tramo @tramo.orden</a></li> }</ol>
+<a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Editar</a> <a asp-action="Index">Volver</a>

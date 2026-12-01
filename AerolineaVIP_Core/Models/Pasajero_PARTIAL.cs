@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,28 +9,28 @@ namespace AerolineaVIP_Core.Models
     [ModelMetadataType(typeof(PasajeroMetadata))]
     public partial class Pasajero
     {
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public List<ViajePasajero> Viajes { get; set; } = new();
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string NombreCompleto => nombres + " " + apellidos;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string DocumentoTexto => tipoDocumento.descripcion + ": " + numeroDocumento;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string FechaNacimientoTexto => fechaNacimiento == null ? "No registrada" : fechaNacimiento.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string EdadTexto => CalcularEdad() == null ? "—" : CalcularEdad() + " años";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string CorreoTexto => string.IsNullOrWhiteSpace(correo) ? "—" : correo;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string TelefonoTexto => string.IsNullOrWhiteSpace(telefono) ? "—" : telefono;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string RegistroTexto => fechaRegistro.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
         private int? CalcularEdad()

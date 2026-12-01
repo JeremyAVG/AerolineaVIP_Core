@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,13 +11,13 @@ namespace AerolineaVIP_Core.Models
     {
         private static readonly string[] Dias = { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string RutaTexto => origen.codigoIATA + " → " + destino.codigoIATA;
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string TarifaTexto => "$ " + tarifaReferencial.ToString("N2", CultureInfo.InvariantCulture);
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string DiasTexto => frecuencias.Count == 0
             ? "Sin frecuencias"
             : string.Join(", ", frecuencias.Where(f => f.activa).Select(f => f.diaSemana).Distinct().OrderBy(d => d).Select(NombreDia));

@@ -1,0 +1,11 @@
+@using AerolineaVIP_Core.Models
+@model Vuelo
+<div class="mb-3"><label asp-for="fechaOperacion" class="form-label">Fecha</label><input asp-for="fechaOperacion" type="date" class="form-control" /><span asp-validation-for="fechaOperacion" class="text-danger"></span></div>
+<div class="mb-3"><label>Ruta</label><select name="rutaId" asp-items="ViewBag.Rutas" class="form-select" required><option value="">Seleccione</option></select></div>
+<div class="mb-3"><label>Frecuencia (de la ruta seleccionada y del día de la fecha)</label><select name="frecuenciaId" class="form-select" required><option value="">Seleccione</option>
+@foreach (Ruta ruta in ViewBag.RutasCompletas) { foreach (var frecuencia in ruta.frecuencias) {
+<option value="@frecuencia.idSql">@ruta.RutaTexto · día @frecuencia.diaSemana · @frecuencia.horaSalida - @frecuencia.horaLlegada</option>
+} }
+</select></div>
+<div class="mb-3"><label>Aeronave</label><select name="aeronaveId" asp-items="ViewBag.Aeronaves" class="form-select" required><option value="">Seleccione</option></select></div>
+<div class="mb-3"><label asp-for="estado">Estado</label><select asp-for="estado" class="form-select"><option>PROGRAMADO</option><option>CONFIRMADO</option><option>COMPLETADO</option><option>CANCELADO</option></select></div>

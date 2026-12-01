@@ -1,0 +1,13 @@
+@model IEnumerable<Reserva>
+@{ ViewData["Title"] = "Reservas y asistencia"; }
+<h1>Reservas y asistencia</h1>
+<p>Consulte el estado de sus reservas, pagos simulados y check-in.</p>
+<p><a class="btn btn-primary" asp-controller="Vuelos" asp-action="Index">Buscar vuelos</a></p>
+<div class="table-responsive">
+<table class="table table-striped"><thead><tr><th>Código</th><th>Creada (UTC)</th><th>Estado</th><th></th></tr></thead><tbody>
+@foreach (var reserva in Model)
+{
+    <tr><td>@reserva.CodigoTexto</td><td>@reserva.CreacionTexto</td><td>@reserva.estado</td><td><a asp-action="Details" asp-route-id="@reserva._id">Consultar</a></td></tr>
+}
+</tbody></table></div>
+@if (!Model.Any()) { <p>No se encontraron reservas para esta cuenta.</p> }

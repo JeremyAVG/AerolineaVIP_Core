@@ -79,8 +79,13 @@ builder.Services.AddScoped<CuentaService>();
 builder.Services.AddScoped<RolesService>();
 builder.Services.AddScoped<VuelosService>();
 builder.Services.AddScoped<PasajerosService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<InicioService>();
+builder.Services.AddScoped<AdministracionService>();
+builder.Services.AddScoped<ReservasService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
 var app = builder.Build();
 

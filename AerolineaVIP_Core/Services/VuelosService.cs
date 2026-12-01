@@ -27,6 +27,22 @@ namespace AerolineaVIP_Core.Services
             return vuelos;
         }
 
+        public async Task<List<Vuelo>> BuscarAsync(string? origen, string? destino, DateTime? fecha, int pasajeros)
+        {
+            var filtro = Builders<Vuelo>.Filter.Empty;
+            if (!string.IsNullOrWhiteSpace(origen)) filtro &= Builders<Vuelo>.Filter.Eq(v => v.ruta.origen.codigoIATA, origen.Trim().ToUpperInvariant());
+            if (!string.IsNullOrWhiteSpace(destino)) filtro &= Builders<Vuelo>.Filter.Eq(v => v.ruta.destino.codigoIATA, destino.Trim().ToUpperInvariant());
+            if (fecha.HasValue)
+            {
+                var inicio = DateTime.SpecifyKind(fecha.Value.Date, DateTimeKind.Utc);
+                filtro &= Builders<Vuelo>.Filter.Gte(v => v.fechaOperacion, inicio) & Builders<Vuelo>.Filter.Lt(v => v.fechaOperacion, inicio.AddDays(1));
+            }
+            var vuelos = await _context.Vuelos.Find(filtro).SortBy(v => v.fechaOperacion).ToListAsync();
+            var asignaciones = await _context.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, vuelos.Select(v => v._id)));
+            Vuelo.CalcularOcupacion(vuelos, asignaciones);
+            return vuelos.Where(v => v.AsientosDisponibles >= pasajeros || string.IsNullOrWhiteSpace(origen) && string.IsNullOrWhiteSpace(destino) && !fecha.HasValue).ToList();
+        }
+
         public async Task<Vuelo?> ObtenerDetalleAsync(string? id)
         {
             if (string.IsNullOrEmpty(id) || !ObjectId.TryParse(id, out _))

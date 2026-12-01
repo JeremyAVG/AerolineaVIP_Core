@@ -1,0 +1,25 @@
+@using AerolineaVIP_Core.Models
+@model Itinerario
+<div class="mb-3"><label asp-for="referencia">Referencia</label><input asp-for="referencia" class="form-control" /><span asp-validation-for="referencia" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="nombre">Nombre</label><input asp-for="nombre" class="form-control" /><span asp-validation-for="nombre" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="estado">Estado</label><select asp-for="estado" class="form-select"><option>ACTIVO</option><option>INACTIVO</option></select></div>
+<h2>Tramos en orden de viaje</h2>
+<div id="tramos">
+@for (var i = 0; i < Model.tramos.Count; i++) {
+<div class="mb-3"><label>Vuelo del tramo @(i + 1)</label><select asp-for="tramos[i].vueloId" class="form-select" required><option value="">Seleccione</option>
+@foreach (Vuelo vuelo in ViewBag.Vuelos) { <option value="@vuelo._id">@vuelo.FechaTexto · @vuelo.RutaTexto · @vuelo.HorarioTexto</option> }
+</select></div>
+}
+</div>
+<template id="opcionesTramo"><option value="">Seleccione</option>@foreach (Vuelo vuelo in ViewBag.Vuelos) { <option value="@vuelo._id">@vuelo.FechaTexto · @vuelo.RutaTexto · @vuelo.HorarioTexto</option> }</template>
+<button type="button" class="btn btn-outline-primary mb-3" id="agregarTramo">Agregar tramo</button>
+<script>
+document.getElementById('agregarTramo').addEventListener('click', function () {
+const contenedor = document.getElementById('tramos'); const i = contenedor.children.length;
+const bloque = document.createElement('div'); bloque.className = 'mb-3';
+const etiqueta = document.createElement('label'); etiqueta.textContent = 'Vuelo del tramo '+(i+1);
+const selector = document.createElement('select'); selector.name = 'tramos['+i+'].vueloId'; selector.className = 'form-select'; selector.required = true;
+selector.appendChild(document.getElementById('opcionesTramo').content.cloneNode(true));
+bloque.append(etiqueta,selector); contenedor.appendChild(bloque);
+});
+</script>

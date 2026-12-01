@@ -1,0 +1,28 @@
+@using AerolineaVIP_Core.Models
+@model Ruta
+<div class="mb-3"><label>Origen</label><select asp-for="origen.aeropuertoId" asp-items="ViewBag.Aeropuertos" class="form-select" required><option value="">Seleccione</option></select></div>
+<div class="mb-3"><label>Destino</label><select asp-for="destino.aeropuertoId" asp-items="ViewBag.Aeropuertos" class="form-select" required><option value="">Seleccione</option></select></div>
+<div class="mb-3"><label asp-for="tarifaReferencial" class="form-label">Tarifa USD</label><input asp-for="tarifaReferencial" type="number" class="form-control" /><span asp-validation-for="tarifaReferencial" class="text-danger"></span></div>
+<div class="mb-3"><label><input asp-for="activa" /> Activa</label></div>
+<h2>Frecuencias</h2><p>Día: lunes = 1, domingo = 7. Los horarios corresponden a Ecuador.</p>
+<div id="frecuencias">
+@for (var i = 0; i < Model.frecuencias.Count; i++) {
+<div class="row mb-3">
+<input asp-for="frecuencias[i].idSql" type="hidden" />
+<div class="col"><label>Día</label><input asp-for="frecuencias[i].diaSemana" min="1" max="7" class="form-control" /></div>
+<div class="col"><label>Salida</label><input asp-for="frecuencias[i].horaSalida" type="time" class="form-control" /></div>
+<div class="col"><label>Llegada</label><input asp-for="frecuencias[i].horaLlegada" type="time" class="form-control" /></div>
+<div class="col"><label><input asp-for="frecuencias[i].activa" /> Activa</label></div>
+</div>
+}
+</div>
+<button type="button" class="btn btn-outline-primary mb-3" id="agregarFrecuencia">Agregar frecuencia</button>
+<script>
+document.getElementById('agregarFrecuencia').addEventListener('click', function () {
+const contenedor = document.getElementById('frecuencias');
+const i = contenedor.children.length;
+const fila = document.createElement('div'); fila.className = 'row mb-3';
+fila.innerHTML = '<input type="hidden" name="frecuencias['+i+'].idSql" value="0"><div class="col"><label>Día</label><input name="frecuencias['+i+'].diaSemana" type="number" min="1" max="7" value="1" class="form-control" required></div><div class="col"><label>Salida</label><input name="frecuencias['+i+'].horaSalida" type="time" class="form-control" required></div><div class="col"><label>Llegada</label><input name="frecuencias['+i+'].horaLlegada" type="time" class="form-control" required></div><div class="col"><label><input name="frecuencias['+i+'].activa" type="checkbox" value="true" checked> Activa</label><input name="frecuencias['+i+'].activa" type="hidden" value="false"></div>';
+contenedor.appendChild(fila);
+});
+</script>

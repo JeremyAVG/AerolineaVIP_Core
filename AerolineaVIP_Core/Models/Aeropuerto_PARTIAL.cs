@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson.Serialization.Attributes;
@@ -7,10 +8,10 @@ namespace AerolineaVIP_Core.Models
     [ModelMetadataType(typeof(AeropuertoMetadata))]
     public partial class Aeropuerto
     {
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string Texto => codigoIATA + " - " + nombre + " (" + localidad + ")";
 
-        [BsonIgnore]
+        [BsonIgnore, ValidateNever]
         public string EstadoTexto => activo ? "Activo" : "Inactivo";
 
         // Resumen que se guarda dentro de rutas y vuelos

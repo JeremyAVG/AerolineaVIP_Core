@@ -56,6 +56,26 @@ AerolineaVIP_Core/
 ```
 Reglas: sin ViewModels; vistas sin lógica; `[ValidateAntiForgeryToken]` en todo POST; autorización con `[Authorize(Roles = ...)]` en el servidor.
 
-## Pendiente
-- Reemplazar los scripts de `database/` por los oficiales del docente si aparecen (el nuestro tiene 11 colecciones; ver justificación en la documentación).
-- CRUD completos, pantallas del flujo de reserva/compra/check-in, dashboard y área de counter (Bloque 2).
+## Primera entrega: alcance implementado y comprobación
+
+Home y estilos recuperados del primer parcial (commit `64c381562d18afffe32d6fa02e6ad3d559ca0ea8`), búsqueda pública por origen/destino/fecha/cantidad y navegación por roles. El dashboard y `Dashboard/Reportes` consultan indicadores y compras reales de MongoDB; solo acceden Superusuario y Administrador.
+
+CRUD MongoDB con Index/Create/Edit/Details/Delete: Aeropuertos, Aeronaves, Rutas (frecuencias embebidas), Vuelos, Pasajeros e Itinerarios (tramos embebidos). Los borrados validan referencias; los vuelos validan frecuencia, disponibilidad y solapamiento de aeronave. La flota está limitada a tres Phenom 300E de siete asientos.
+
+`Reservas/Index` reúne reservas, compras, cancelación, check-in y comprobantes. La reserva individual revalida vuelo, pasajero y asiento en servidor; la titularidad procede de Identity. El pago usa **solo cuatro dígitos ficticios**: `0000` rechaza y otro valor aprueba. No se solicitan ni guardan PAN completo ni CVV. El comprobante imprimible es exclusivamente académico. El check-in requiere pago aprobado y entre 24 y 1 horas antes de la salida; la retención vence a las 24 horas o dos horas antes de salir. La cancelación pagada hasta 24 horas antes simula devolución del 80 %; un administrador gestiona el 100 % por vuelo cancelado.
+
+Verificado localmente el 1 de diciembre de 2026: restauración y compilación C#/Razor; conexión y migración SQL Server; scripts SQL/Mongo idempotentes; login de cuatro usuarios; registro público y rechazo de rol elevado; dashboard/reportes restringidos; seis listados administrativos; CRUD de aeropuerto y bloqueo de borrado referenciado; restricciones de acceso directo a los CRUD.
+
+### Datos para una demostración nueva
+
+El script conserva la programación histórica original de noviembre de 2026 y es idempotente. Para reservar en una instalación nueva, ingrese como Administrador, abra **Administración → Vuelos → Crear**, seleccione una fecha futura que corresponda a una frecuencia activa y una aeronave disponible. Luego busque esa fecha e ingrese como Pasajero. No se puede comprar un vuelo que ya salió. Las pruebas locales añadieron dos vuelos de diciembre mediante el CRUD; los datos de ejecución no forman parte del ZIP.
+
+### Pendientes y límites conocidos
+
+- Google: implementación preparada; faltan credenciales privadas y prueba OAuth real.
+- Recuperación por correo: páginas Identity presentes, pendiente configurar un emisor de correo real; no se considera recuperación completa.
+- Reservas de grupos y compra completa de conexiones/itinerarios multitramos; actualmente se reserva un pasajero y un vuelo por operación. El flujo dominical se bloquea hasta disponer del itinerario completo.
+- CRUD de catálogos y datos del emisor; informes administrativos más detallados; asistencia completa del Counter y gestión integral de usuarios.
+- Tiempo de preparación de 60 minutos entre vuelos y validación de conexión en la misma aeronave.
+- Confirmación docente del diseño de once colecciones frente a las catorce entidades; auditoría excluida en esta entrega. Los scripts del grupo son los disponibles y se incluyen en `database/`.
+- No se han realizado pruebas formales XUnit, despliegue ni pagos reales, según el alcance solicitado.

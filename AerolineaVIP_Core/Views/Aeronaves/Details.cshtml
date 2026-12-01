@@ -1,0 +1,5 @@
+@using AerolineaVIP_Core.Models
+@model Aeronave
+@{ ViewData["Title"] = "Detalle de aeronave"; }
+<h1>@ViewData["Title"]</h1><dl class="row"><dt class="col-sm-3">Matrícula</dt><dd class="col-sm-9">@Model.matricula</dd><dt class="col-sm-3">Modelo</dt><dd class="col-sm-9">@Model.ModeloTexto</dd><dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@Model.estado</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-primary">Editar</a> <a asp-action="Index">Volver</a>

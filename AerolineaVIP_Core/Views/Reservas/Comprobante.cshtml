@@ -1,0 +1,11 @@
+@model Compra
+@{ ViewData["Title"] = "Comprobante académico"; var reserva = (Reserva)ViewData["Reserva"]!; }
+<article class="card p-4">
+    <h1>Aerolínea VIP</h1><h2>Comprobante académico</h2>
+    <p>Reserva: @reserva.CodigoTexto · Estado de compra: @Model.estado</p>
+    <p>Total: @Model.ImporteTexto @Model.moneda</p>
+    @if (Model.importeReembolso != null) { <p>Reembolso simulado: USD @Model.importeReembolso.Value.ToString("N2")</p> }
+    @foreach (var c in Model.comprobantes) { <p>@c.tipo · @c.numero · @c.fechaEmision (UTC) · @c.estado</p> }
+    <p><strong>Operación simulada. Este documento no constituye factura tributaria ni documento autorizado.</strong></p>
+</article>
+<p class="mt-3"><button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / guardar como PDF</button> <a asp-action="Details" asp-route-id="@reserva._id">Volver a reserva</a></p>

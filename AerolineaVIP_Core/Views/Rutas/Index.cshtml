@@ -1,0 +1,9 @@
+@using AerolineaVIP_Core.Models
+@model IEnumerable<Ruta>
+@{ ViewData["Title"] = "Rutas"; }
+<h1>Rutas</h1><p><a asp-action="Create" class="btn btn-primary">Crear</a></p>
+<table class="table table-hover"><thead><tr><th>Ruta</th><th>Tarifa</th><th>Frecuencias</th><th>Acciones</th></tr></thead><tbody>
+@foreach (var item in Model) {
+<tr><td>@item.RutaTexto</td><td>@item.TarifaTexto</td><td>@item.DiasTexto</td><td><a asp-action="Details" asp-route-id="@item._id">Detalles</a> · <a asp-action="Edit" asp-route-id="@item._id">Editar</a> · <a asp-action="Delete" asp-route-id="@item._id">Eliminar</a></td></tr>
+}
+</tbody></table>

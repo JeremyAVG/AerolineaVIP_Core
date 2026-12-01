@@ -1,14 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
 using AerolineaVIP_Core.Models;
 using System.Diagnostics;
+using AerolineaVIP_Core.Services;
 
 namespace AerolineaVIP_Core.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly InicioService _inicio;
+
+        public HomeController(InicioService inicio) => _inicio = inicio;
+
+        public async Task<IActionResult> Index()
         {
-            return View();
+            return View(await _inicio.AeropuertosAsync());
         }
 
         public IActionResult Privacy()

@@ -1,0 +1,25 @@
+@model Vuelo
+@{ ViewData["Title"] = "Seleccionar asiento y pasajero"; }
+<h1>Seleccionar asiento y pasajero</h1>
+<p>@Model.RutaTexto · @Model.FechaTexto · @Model.HorarioTexto · @Model.PrecioTexto por pasajero</p>
+<p>En esta entrega, cada reserva registra un pasajero y un vuelo. Puede crear más reservas desde la búsqueda.</p>
+<div asp-validation-summary="All" class="text-danger"></div>
+<form asp-action="Create" method="post" class="row g-3">
+    <input type="hidden" name="vueloId" value="@Model._id" />
+    <div class="col-md-6"><label for="asiento" class="form-label">Asiento</label>
+        <select name="asiento" id="asiento" class="form-select" required>
+            <option value="">Seleccione un asiento disponible</option>
+            @for (var i = 0; i < Model.Asientos.Count; i++)
+            {
+                var a = Model.Asientos[i];
+                <option value="@(i + 1)" disabled="@a.Ocupado">@a.Codigo · @a.Ubicacion · @a.EstadoTexto</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6"><label for="documento" class="form-label">Documento de identidad</label><input id="documento" name="documento" class="form-control" required minlength="5" maxlength="20" /></div>
+    <div class="col-md-6"><label for="nombres" class="form-label">Nombres</label><input id="nombres" name="nombres" class="form-control" required maxlength="80" /></div>
+    <div class="col-md-6"><label for="apellidos" class="form-label">Apellidos</label><input id="apellidos" name="apellidos" class="form-control" required maxlength="80" /></div>
+    <div class="col-md-6"><label for="correo" class="form-label">Correo</label><input id="correo" name="correo" type="email" class="form-control" maxlength="200" /></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary">Volver</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

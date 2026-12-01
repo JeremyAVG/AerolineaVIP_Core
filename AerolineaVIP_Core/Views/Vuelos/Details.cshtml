@@ -53,3 +53,7 @@
 <div>
     <a asp-action="Index">Volver a la lista</a>
 </div>
+
+@if (Model.AsientosDisponibles > 0 && (Model.estado == "PROGRAMADO" || Model.estado == "CONFIRMADO")) {
+<p><a asp-controller="Reservas" asp-action="Create" asp-route-vueloId="@Model._id" class="btn btn-primary">Seleccionar asiento y reservar</a></p>
+}

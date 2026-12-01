@@ -1,0 +1,4 @@
+@model AerolineaVIP_Core.Models.Aeronave
+<p>Embraer Phenom 300E · 7 asientos · flota máxima de 3 aeronaves.</p>
+<div class="mb-3"><label asp-for="matricula" class="form-label">Matrícula</label><input asp-for="matricula" class="form-control" /><span asp-validation-for="matricula" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="estado">Estado</label><select asp-for="estado" class="form-select"><option value="DISPONIBLE">Disponible</option><option value="NO_DISPONIBLE">No disponible</option></select></div>
