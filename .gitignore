@@ -31,3 +31,6 @@ node_modules/
 # IDE
 .idea/
 .vscode/
+
+# Correos simulados de recuperacion de acceso (pueden contener enlaces de restablecimiento)
+App_Data/

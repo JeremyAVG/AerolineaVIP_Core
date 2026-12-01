@@ -83,6 +83,8 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<InicioService>();
 builder.Services.AddScoped<AdministracionService>();
 builder.Services.AddScoped<ReservasService>();
+// Pantalla 4: correo simulado para recuperar el acceso (no hay SMTP en el entorno académico)
+builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, CorreoSimuladoService>();
 
 builder.Services.AddControllersWithViews(options =>
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);

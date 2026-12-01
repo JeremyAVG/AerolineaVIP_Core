@@ -44,8 +44,9 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "Ingrese su correo o nombre de usuario.")]
+            [StringLength(256)]
+            [Display(Name = "Correo o usuario")]
             public string Email { get; set; }
         }
 
@@ -53,10 +54,13 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
         {
             if (ModelState.IsValid)
             {
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                // Pantalla 4: se acepta correo o identificador. El registro público no exige confirmar
+                // el correo (RequireConfirmedAccount = false), por eso no se pide cuenta confirmada.
+                var texto = Input.Email.Trim();
+                var user = await _userManager.FindByEmailAsync(texto) ?? await _userManager.FindByNameAsync(texto);
+                if (user == null || string.IsNullOrEmpty(user.Email))
                 {
-                    // Don't reveal that the user does not exist or is not confirmed
+                    // No se revela si la cuenta existe
                     return RedirectToPage("./ForgotPasswordConfirmation");
                 }
 
@@ -71,9 +75,9 @@ namespace AerolineaVIP_Core.Areas.Identity.Pages.Account
                     protocol: Request.Scheme);
 
                 await _emailSender.SendEmailAsync(
-                    Input.Email,
-                    "Reset Password",
-                    $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                    user.Email,
+                    "Aerolínea VIP - Recuperación de acceso",
+                    $"Para restablecer su contraseña <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>haga clic aquí</a>. Si no lo solicitó, ignore este mensaje.");
 
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }
