@@ -103,5 +103,5 @@ Home y diseño, mapa de navegación/menú, Dashboard (MOD-12), login con Google 
 - Por colección: `Entidad.cs` (atributos/mapeo BSON) + `Entidad_PARTIAL.cs` (metadata, validaciones y lógica). **Sin ViewModels.**
 - `[ValidateAntiForgeryToken]` en todo POST; `[Authorize(Roles = ...)]` en el servidor (no basta ocultar botones).
 - Nombres de colecciones solo en `Data/Colecciones.cs`; modelos con `[BsonIgnoreExtraElements]`.
-- **Nunca** subir secretos (`sa/123`, ClientSecret, etc.). Vistas: `@using` y `@model` en líneas separadas.
+- **Nunca** subir secretos (contraseñas de SQL, ClientSecret, etc.). Vistas: `@using` y `@model` en líneas separadas.
 - No es alcance de esta entrega: auditoría, bloqueos de concurrencia, pruebas XUnit (van en la 2ª entrega), despliegue.
