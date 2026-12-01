@@ -12,10 +12,10 @@ Sistema web **monolítico ASP.NET Core 9 MVC** (Razor, Bootstrap 5, jQuery) para
 ## Entrega
 Parte I: **martes 1/dic/2026 07:00**. Se suben a la carpeta de Drive del grupo (`PRIMERA ENTREGA - PROYECTO SEGUNDO PARCIAL - GRUPO Nro XX`): **1 ZIP** (proyecto sin `bin/ obj/ packages/ .vs/ .git`, con `database/`) y **1 PDF** (portada «Primera Entrega — Segundo Parcial» con el número de grupo que diga la carpeta de Drive y los nombres completos + evaluación de DP-01 a DP-15). Repo de GitHub público con commits de ambos.
 
-## Los 16 puntos obligatorios del ZIP — estado
-Sí: 2 superusuario, 3 administrador, 4 roles, 5 usuarios iniciales, 6 asignación de roles (todo por código), 8 login usuario+contraseña, 9 registro con selección de rol, 12 dos BD con scripts en `database/`, 15 gestión de roles, 16 async en todo.
-Parcial: 1 Home con diseño propio, 7 CRUD con scaffolding, 10 las 21 interfaces, 11 mapa de navegación, 13 login Google (código listo, faltan claves).
-No: 14 Dashboard (pantalla 17).
+## Los 16 puntos obligatorios del ZIP — estado (rama amaro/finalizacion-segundo-parcial)
+Sí y probado con peticiones HTTP reales (`pruebas/pruebas_http.py`, 85/85): 1 Home, 2 superusuario, 3 administrador, 4 roles, 5 usuarios iniciales, 6 asignación de roles, 7 CRUD (aeropuertos, aeronaves, rutas, vuelos, pasajeros, itinerarios, catálogos, datos del emisor), 8 login usuario+contraseña, 9 registro solo Pasajero, 10 las 21 interfaces (tabla en README), 11 mapa de navegación (README), 12 dos BD con scripts, 14 Dashboard + reportes CSV, 15 gestión de roles, 16 async.
+Parcial: 13 login Google (código listo; faltan claves en user-secrets y prueba real con Google).
+La entrega del 1/dic 07:00 se subió con el commit `02acbd0` (rama amaro/bloque2 y main).
 
 ## Arquitectura y convenciones
 ```
@@ -26,7 +26,8 @@ AerolineaVIP_Core/
   Models/Entidad.cs       atributos y mapeo BSON            ┐ por colección,
   Models/Entidad_PARTIAL.cs  [ModelMetadataType], validaciones y lógica ┘ SIN ViewModels
   Models/RolesSistema.cs  constantes de roles
-  Services/               IdentitySeeder, CuentaService, RolesService, VuelosService, PasajerosService
+  Services/               IdentitySeeder, CuentaService, RolesService, VuelosService, PasajerosService,
+                          ReservasService, AdministracionService, DashboardService, InicioService, CorreoSimuladoService
   Controllers/            delgados: reciben la solicitud y llaman a servicios
   Areas/Identity/Pages/   Login/Registro (Razor Pages scaffold, en español)
 ```
@@ -58,9 +59,11 @@ Todo en `dotnet user-secrets` (cadena SQL, cadena Mongo, `Authentication:Google:
 Quedan **embebidos** TramoItinerario, CheckIn, Pago y Comprobante; Auditoría está fuera de alcance. Sin triggers ni FK: la integridad la dan los validadores `$jsonSchema` y los índices únicos parciales del script (`ux_asiento_activo_por_vuelo`, `ux_pasajero_activo_por_vuelo`, `ux_aeronave_fecha_hora`, `ux_vuelo_ruta_frecuencia_fecha`, `ux_codigo_reserva`, `ux_compra_vigente_por_reserva`, `ux_clave_idempotencia`, `ux_numero_comprobante`, `ux_codigo_operacion_pago`).
 
 ## Pendientes
-- **Reemplazar los scripts de `database/` por los oficiales del docente si aparecen.** Las Instrucciones dicen que `Core_AerolineaVipIdentity.sql` e `Init_MongoDB_AerolineaVIP.js` los entrega el docente; el grupo los está pidiendo. Los actuales son versiones propias con esos nombres. Si llegan los oficiales: copiarlos a `database/`, ajustar `Colecciones.cs` + `AerolineaMongoContext.cs` + modelos (los `[BsonIgnoreExtraElements]` evitan roturas) y reescribir la justificación 11 vs 14.
-- Reparto vigente: **Amaro termina TODO lo que falta**, por prioridad: dashboard (MOD-12), login con Google (cada quien con sus propias claves en user-secrets), Home y mapa de navegación, CRUD completos, flujo de compra (búsqueda, asientos, reserva, pago, check-in, comprobantes), PDF (DP-01..15) y ZIP final. Siempre `git pull` antes de `git push`. Límite: **martes 1/dic/2026 07:00**. Detalle, presupuesto de tiempo y checklist de entrega en `HANDOFF_AMARO.md`.
-- Confirmar con el docente si además del ZIP y el PDF piden PPT (el Enunciado sec. 15 lo menciona).
+- **Google OAuth:** cada integrante crea sus credenciales (URI `https://localhost:7207/signin-google`) y las guarda en user-secrets; luego probar el login federado real.
+- Recuperación de acceso usa correo **simulado** (`App_Data/CorreosSimulados`, ignorado por git); no hay SMTP.
+- No implementado: continuidad aeroportuaria de la aeronave entre vuelos (DP-03), plan semanal automático (DP-02), transacciones entre colecciones, PDF de comprobante en servidor (se imprime desde el navegador).
+- Reemplazar los scripts de `database/` por los oficiales del docente si aparecen y reescribir la justificación 11 vs 14.
+- Confirmar con el docente si además del ZIP y el PDF piden PPT.
 
 ## Comandos
 ```

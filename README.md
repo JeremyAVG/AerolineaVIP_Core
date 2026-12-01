@@ -51,31 +51,109 @@ AerolineaVIP_Core/
     Data/AerolineaMongoContext.cs
     Models/Entidad.cs           atributos y mapeo BSON
     Models/Entidad_PARTIAL.cs   metadata, validaciones y lógica
-    Services/                   IdentitySeeder, CuentaService, RolesService, VuelosService, PasajerosService
+    Services/                   IdentitySeeder, CuentaService, RolesService, VuelosService, PasajerosService,
+                                ReservasService, AdministracionService, DashboardService, InicioService,
+                                CorreoSimuladoService
     Controllers/                solo reciben la solicitud y llaman a los servicios
 ```
 Reglas: sin ViewModels; vistas sin lógica; `[ValidateAntiForgeryToken]` en todo POST; autorización con `[Authorize(Roles = ...)]` en el servidor.
 
-## Primera entrega: alcance implementado y comprobación
+## Mapa de navegación (punto 11)
 
-Home y estilos recuperados del primer parcial (commit `64c381562d18afffe32d6fa02e6ad3d559ca0ea8`), búsqueda pública por origen/destino/fecha/cantidad y navegación por roles. El dashboard y `Dashboard/Reportes` consultan indicadores y compras reales de MongoDB; solo acceden Superusuario y Administrador.
+El menú se arma con `User.IsInRole(...)`, pero la seguridad real está en el servidor (`[Authorize(Roles = ...)]`): escribir la URL a mano no da acceso.
 
-CRUD MongoDB con Index/Create/Edit/Details/Delete: Aeropuertos, Aeronaves, Rutas (frecuencias embebidas), Vuelos, Pasajeros e Itinerarios (tramos embebidos). Los borrados validan referencias; los vuelos validan frecuencia, disponibilidad y solapamiento de aeronave. La flota está limitada a tres Phenom 300E de siete asientos.
+```
+Público (sin sesión)
+├── Inicio (Home/Index) ─ buscador origen/destino/fecha/pasajeros
+├── Buscar vuelos (Vuelos/Index) ─ filtros, limpiar filtros, vuelos e itinerarios con escalas
+│   └── Detalle y disponibilidad de asientos (Vuelos/Details) ─ "Seleccionar" pide iniciar sesión
+├── Iniciar sesión (Identity/Account/Login) ─ usuario + contraseña, Google si está configurado
+│   └── Recuperación de acceso (ForgotPassword → ResetPassword)
+└── Registrarse (Identity/Account/Register) ─ solo rol Pasajero
 
-`Reservas/Index` reúne reservas, compras, cancelación, check-in y comprobantes. La reserva individual revalida vuelo, pasajero y asiento en servidor; la titularidad procede de Identity. El pago usa **solo cuatro dígitos ficticios**: `0000` rechaza y otro valor aprueba. No se solicitan ni guardan PAN completo ni CVV. El comprobante imprimible es exclusivamente académico. El check-in requiere pago aprobado y entre 24 y 1 horas antes de la salida; la retención vence a las 24 horas o dos horas antes de salir. La cancelación pagada hasta 24 horas antes simula devolución del 80 %; un administrador gestiona el 100 % por vuelo cancelado.
+Pasajero ─ menú "Mis viajes"
+├── Selección de vuelo y asiento (Reservas/Create) o de itinerario (Reservas/CreateItinerario)
+├── Reserva / confirmación de compra (Reservas/Details) ─ añadir pasajero, pagar, check-in, cancelar
+├── Pago simulado (Reservas/Pago)
+├── Mis reservas con filtros (Reservas/Index: todas · pendientes de pago · check-in y comprobantes)
+└── Comprobante académico imprimible (Reservas/Comprobante)
 
-Verificado localmente el 1 de diciembre de 2026: restauración y compilación C#/Razor; conexión y migración SQL Server; scripts SQL/Mongo idempotentes; login de cuatro usuarios; registro público y rechazo de rol elevado; dashboard/reportes restringidos; seis listados administrativos; CRUD de aeropuerto y bloqueo de borrado referenciado; restricciones de acceso directo a los CRUD.
+Counter ─ menú "Asistencia"
+├── Nueva reserva asistida (Vuelos → Reservas/Create con "cliente titular")
+├── Consulta de reservas y check-in (Reservas/Index: filtro por código y documento; anular check-in)
+├── Pago simulado por el cliente (Reservas/Pago)
+└── Pasajeros: consultar, registrar y actualizar (Pasajeros/Index, Create, Edit)
 
-### Datos para una demostración nueva
+Administrador y Superusuario ─ menú "Administración" (además de "Asistencia")
+├── Dashboard (Dashboard/Index) ─ indicadores y compras con filtros de fecha y estado
+├── Vuelos · Itinerarios · Aeronaves (con vuelos asignados) · Aeropuertos · Rutas ─ CRUD
+├── Pasajeros (incluye eliminar) · Reservas · Catálogos · Datos del emisor
+├── Usuarios y asignación de roles (Roles/Usuarios, Roles/Asignar) · Roles (Roles/Index)
+└── Consultas y reportes (Dashboard/Reportes) ─ agrupación por ruta/vuelo/estado/día y exportación CSV
+```
+Un Administrador no puede dar ni quitar los roles Superusuario o Administrador; eso solo lo hace el Superusuario.
 
-El script conserva la programación histórica original de noviembre de 2026 y es idempotente. Para reservar en una instalación nueva, ingrese como Administrador, abra **Administración → Vuelos → Crear**, seleccione una fecha futura que corresponda a una frecuencia activa y una aeronave disponible. Luego busque esa fecha e ingrese como Pasajero. No se puede comprar un vuelo que ya salió. Las pruebas locales añadieron dos vuelos de diciembre mediante el CRUD; los datos de ejecución no forman parte del ZIP.
+## Las 21 pantallas del enunciado (11.4.5)
 
-### Pendientes y límites conocidos
+| N.º | Pantalla | Ruta |
+|---|---|---|
+| 1 | Página de inicio | `Home/Index` |
+| 2 | Inicio de sesión | `Identity/Account/Login` |
+| 3 | Registro de usuarios | `Identity/Account/Register` |
+| 4 | Recuperación de acceso | `Identity/Account/ForgotPassword` → `ResetPassword` (correo simulado) |
+| 5 | Búsqueda de vuelos | `Vuelos/Index` (formulario) y buscador del Home |
+| 6 | Resultados y horarios | `Vuelos/Index` (vuelos e itinerarios con escalas) |
+| 7 | Consulta de disponibilidad | `Vuelos/Details` (actualizar disponibilidad) |
+| 8 | Selección de vuelo y asiento | `Reservas/Create`, `Reservas/CreateItinerario` |
+| 9 | Registro de datos del pasajero | mismos formularios + "Añadir pasajero" en `Reservas/Details` |
+| 10 | Reserva de pasajes | `Reservas/Details` (estado PENDIENTE) |
+| 11 | Proceso de compra y pago | `Reservas/Pago` |
+| 12 | Confirmación de compra | `Reservas/Details` (estado CONFIRMADA) |
+| 13 | Consulta de reservas | `Reservas/Index` (filtros por estado, fecha y código) |
+| 14 | Gestión de reservas y cancelaciones | `Reservas/Details` → POST `Cancelar` |
+| 15 | Check-in | `Reservas/Details` → POST `CheckIn` (y `AnularCheckIn` para personal) |
+| 16 | Visualización de comprobantes | `Reservas/Comprobante` (imprimir o guardar como PDF desde el navegador) |
+| 17 | Panel del administrador | `Dashboard/Index` |
+| 18 | Administración de vuelos e itinerarios | `Vuelos`, `Itinerarios`, `Rutas` |
+| 19 | Administración de aeronaves | `Aeronaves` (detalle con vuelos asignados) |
+| 20 | Gestión de usuarios, pasajeros y reservas | `Roles/Usuarios`, `Pasajeros`, `Reservas/Index` |
+| 21 | Consultas y reportes administrativos | `Dashboard/Reportes` + `Dashboard/ExportarCsv` |
 
-- Google: implementación preparada; faltan credenciales privadas y prueba OAuth real.
-- Recuperación por correo: páginas Identity presentes, pendiente configurar un emisor de correo real; no se considera recuperación completa.
-- Reservas de grupos y compra completa de conexiones/itinerarios multitramos; actualmente se reserva un pasajero y un vuelo por operación. El flujo dominical se bloquea hasta disponer del itinerario completo.
-- CRUD de catálogos y datos del emisor; informes administrativos más detallados; asistencia completa del Counter y gestión integral de usuarios.
-- Tiempo de preparación de 60 minutos entre vuelos y validación de conexión en la misma aeronave.
-- Confirmación docente del diseño de once colecciones frente a las catorce entidades; auditoría excluida en esta entrega. Los scripts del grupo son los disponibles y se incluyen en `database/`.
-- No se han realizado pruebas formales XUnit, despliegue ni pagos reales, según el alcance solicitado.
+## Reglas de negocio implementadas
+
+- **Asientos:** 7 por vuelo (1D, 2D, 2I, 3D, 3I, 4D, 4I). El servidor revalida al guardar y los índices únicos `ux_asiento_activo_por_vuelo` / `ux_pasajero_activo_por_vuelo` impiden la sobreventa aunque dos personas confirmen a la vez.
+- **Reserva (DP-07):** retención hasta lo que ocurra primero entre 24 horas o 2 horas antes de la primera salida; las vencidas se liberan al consultar.
+- **Itinerarios (DP-09/DP-10):** los tramos del domingo solo se venden como itinerario completo; el pasajero ocupa el mismo asiento en cada tramo. Al guardar un itinerario se exige continuidad de aeropuertos, al menos 60 minutos de conexión y la misma aeronave.
+- **Programación (DP-03):** una aeronave necesita 60 minutos de preparación entre la llegada de un vuelo y la siguiente salida.
+- **Pago (DP-06):** solo los últimos 4 dígitos ficticios y el titular; `0000` se rechaza. No se piden ni guardan número completo, vencimiento ni código de seguridad.
+- **Comprobantes (DP-05):** confirmación `CONF-<código>`, factura académica secuencial `ACAD-000001` y nota de crédito `NC-...` al cancelar una compra pagada. Llevan los datos del emisor y la leyenda de que no tienen validez tributaria.
+- **Cancelación (DP-08):** pendiente sin costo; pagada hasta 24 horas antes con reembolso simulado del 80 %; el 100 % por vuelo cancelado lo gestiona un Administrador; no se cancela con check-in hecho.
+- **Check-in (DP-12):** entre 24 horas y 1 hora antes de cada tramo, con pago aprobado. El personal localiza la reserva por código o documento y puede anular un check-in registrado por error.
+- **Counter (DP-13):** reserva y paga por un cliente que ya tiene cuenta con rol Pasajero (nunca a nombre de personal interno), registra y actualiza pasajeros, hace check-in y cancela reservas pendientes. No administra vuelos, aeronaves, catálogos, usuarios ni roles.
+- **Catálogos:** los estados del sistema no se borran ni cambian de código (la lógica depende de ellos); solo se amplían los tipos de documento y las marcas de tarjeta, y no se borra un código en uso.
+
+## Recuperación de acceso (correo simulado)
+
+No hay servidor de correo en el entorno académico. `CorreoSimuladoService` guarda cada mensaje como `.html` en `AerolineaVIP_Core/App_Data/CorreosSimulados/` (carpeta excluida de git). Para probar: **¿Olvidó su contraseña?** → escribir el correo o el usuario → abrir el último archivo de esa carpeta → seguir el enlace → poner la nueva contraseña.
+
+## Datos para una demostración nueva
+
+El script de Mongo conserva la programación histórica de octubre y noviembre de 2026. Para reservar hay que crear vuelos futuros: entrar como Administrador → **Administración → Vuelos → Crear vuelo**, elegir una fecha que coincida con una frecuencia de la ruta (UIO→GYE mar/jue/sáb y domingo 09:00; UIO→MEC lun/mié/vie; GYE↔GPS domingo) y una aeronave disponible. Para vender a Galápagos: crear los tramos del domingo con la misma aeronave y luego **Itinerarios → Crear** con esos tramos en orden.
+
+## Comprobación (1 de diciembre de 2026)
+
+- `dotnet build AerolineaVIP_Core.slnx`: 0 errores, 0 advertencias.
+- SQL Server: conexión, migraciones, 4 roles y usuarios iniciales verificados con `sqlcmd`. MongoDB: las 11 colecciones con datos.
+- Pruebas HTTP automatizadas (`pruebas/pruebas_http.py`) contra la app en ejecución (login real con token antifalsificación, formularios reales): **85 de 85 correctas**. Cubren búsqueda, disponibilidad, reserva, sobreventa, añadir pasajero, pago rechazado y aprobado, importe en servidor, comprobante y factura secuencial, check-in y su anulación, cancelación con 80 % y nota de crédito, itinerario dominical, asistencia del Counter, aislamiento entre clientes, permisos de los 4 roles, recuperación de acceso de punta a punta, reportes y CSV, y el CRUD de catálogos y del emisor.
+- Las pruebas de Codex (seguridad, CRUD y CRUD adicional) se repitieron sin regresiones.
+- El log del servidor no registró excepciones durante las pruebas.
+
+## Pendientes y límites conocidos
+
+- **Google (punto 13):** el código está listo pero faltan las credenciales de cada integrante en user-secrets; el login federado **no se ha probado** con Google real.
+- **Correo real:** la recuperación funciona con correo simulado (archivo local), no con SMTP.
+- **Atomicidad entre colecciones:** cancelar o pagar actualiza varios documentos sin transacción distribuida; si falla a mitad, se requiere revisión manual (fuera de alcance: concurrencia avanzada).
+- **Continuidad aeroportuaria de la aeronave entre vuelos (DP-03)** y **plan semanal automático de la flota (DP-02):** no implementados; la asignación de aeronave es manual.
+- **Comprobante en PDF:** se obtiene con "Imprimir / guardar como PDF" del navegador; no hay generación de PDF en el servidor.
+- **Pruebas en navegador:** las verificaciones son peticiones HTTP reales sobre las páginas; no se hizo una revisión visual automatizada de la responsividad.
+- Confirmación docente del diseño de 11 colecciones frente a las 14 entidades; auditoría, XUnit, despliegue y pagos reales quedan fuera de esta entrega.

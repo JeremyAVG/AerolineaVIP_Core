@@ -1,5 +1,8 @@
 # HANDOFF — Bloque 2 (Amaro)
 
+> **Actualización 1/dic/2026 (después de la entrega de las 07:00):** el trabajo de este handoff quedó terminado en la rama `amaro/finalizacion-segundo-parcial`. El estado vigente de los 16 puntos, las 21 pantallas, el mapa de navegación y los pendientes reales está en `README.md` y `CLAUDE.md`; las tablas de estado de abajo son históricas.
+
+
 Jeremy dejó la **base** lista (Bloque 1). **Amaro termina TODO lo que falta** sobre ella y hace **sus propios commits** (el docente pide commits de todos los integrantes).
 Entrega de la Parte I: **martes 1/dic/2026, 07:00** — ZIP + PDF en la carpeta de Drive del grupo.
 
