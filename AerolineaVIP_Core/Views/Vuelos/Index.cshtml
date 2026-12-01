@@ -2,16 +2,83 @@
 @model IEnumerable<Vuelo>
 
 @{
-    ViewData["Title"] = "Vuelos";
+    ViewData["Title"] = "Búsqueda de vuelos";
+    var aeropuertos = (List<Aeropuerto>)ViewBag.Aeropuertos;
+    var itinerarios = (List<(Itinerario Itinerario, List<Vuelo> Vuelos, int Disponibles)>)ViewBag.Itinerarios;
+    var esAdmin = User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador);
 }
 
-<h1>Vuelos</h1>
+<div class="page-heading"><span class="eyebrow">AEROLÍNEA VIP · VUELOS</span><h1>Búsqueda de vuelos</h1><p>Vuelos directos e itinerarios con escalas, con disponibilidad calculada en MongoDB.</p></div>
 <div asp-validation-summary="All" class="text-danger"></div>
-@if (User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador)) {
-<p><a asp-action="Create" class="btn btn-primary">Crear</a></p>
+
+<form asp-action="Index" method="get" class="card p-3 mb-4" role="search" aria-label="Buscar vuelos">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label for="origen" class="form-label">Origen</label>
+            <select id="origen" name="origen" class="form-select">
+                <option value="">Cualquiera</option>
+                @foreach (var a in aeropuertos)
+                {
+                    <option value="@a.codigoIATA" selected="@(a.codigoIATA == (string?)ViewBag.Origen)">@a.codigoIATA · @a.localidad</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label for="destino" class="form-label">Destino</label>
+            <select id="destino" name="destino" class="form-select">
+                <option value="">Cualquiera</option>
+                @foreach (var a in aeropuertos)
+                {
+                    <option value="@a.codigoIATA" selected="@(a.codigoIATA == (string?)ViewBag.Destino)">@a.codigoIATA · @a.localidad</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="fecha" class="form-label">Fecha</label>
+            <input id="fecha" name="fecha" type="date" class="form-control" value="@ViewBag.Fecha" />
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="pasajeros" class="form-label">Pasajeros</label>
+            <input id="pasajeros" name="pasajeros" type="number" min="1" max="7" class="form-control" value="@ViewBag.Pasajeros" required />
+        </div>
+        <div class="col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpiar filtros</a>
+        </div>
+    </div>
+</form>
+
+@if (esAdmin)
+{
+    <p><a asp-action="Create" class="btn btn-primary">Crear vuelo</a> <a asp-controller="Itinerarios" asp-action="Index" class="btn btn-outline-primary">Itinerarios</a></p>
 }
 
+@if (itinerarios.Count > 0)
+{
+    <h2 class="h4">Itinerarios con escalas</h2>
+    <p class="text-muted">Los vuelos del domingo a Galápagos se venden como itinerario completo: el pasajero ocupa el mismo asiento en todos los tramos.</p>
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Itinerario</th><th>Fecha</th><th>Tramos</th><th>Precio total</th><th>Disponibilidad</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var it in itinerarios)
+            {
+                <tr>
+                    <td>@it.Itinerario.referencia · @it.Itinerario.nombre</td>
+                    <td>@it.Vuelos[0].DiaTexto @it.Vuelos[0].FechaTexto</td>
+                    <td>@string.Join(" · ", it.Vuelos.Select(v => v.RutaTexto + " " + v.HorarioTexto))</td>
+                    <td>@Vuelo.PrecioTotalTexto(it.Vuelos)</td>
+                    <td><span class="badge text-bg-success">@it.Disponibles de 7</span></td>
+                    <td><a asp-controller="Reservas" asp-action="CreateItinerario" asp-route-itinerarioId="@it.Itinerario._id" class="btn btn-sm btn-primary">Seleccionar</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
 
+<h2 class="h4">Vuelos</h2>
+<div class="table-responsive">
 <table class="table table-hover align-middle">
     <thead>
         <tr>
@@ -36,15 +103,17 @@
             <td><span class="badge @item.ClaseDisponibilidad">@item.DisponibilidadTexto</span></td>
             <td>@Html.DisplayFor(modelItem => item.estado)</td>
             <td>
-                <a asp-action="Details" asp-route-id="@item._id">Detalle</a>
-@if (User.IsInRole(RolesSistema.Superusuario) || User.IsInRole(RolesSistema.Administrador)) {
+                <a asp-action="Details" asp-route-id="@item._id">Ver detalles</a>
+@if (esAdmin) {
 <span> · </span><a asp-action="Edit" asp-route-id="@item._id">Editar</a><span> · </span><a asp-action="Delete" asp-route-id="@item._id">Eliminar</a>
 }
-@if (item.AsientosDisponibles > 0 && (item.estado == "PROGRAMADO" || item.estado == "CONFIRMADO")) {
-<a asp-controller="Reservas" asp-action="Create" asp-route-vueloId="@item._id" class="btn btn-sm btn-primary">Reservar</a>
+@if (item.AdmiteReserva && !item.EsTramoDominical) {
+<a asp-controller="Reservas" asp-action="Create" asp-route-vueloId="@item._id" class="btn btn-sm btn-primary ms-1">Seleccionar vuelo</a>
 }
             </td>
         </tr>
 }
     </tbody>
 </table>
+</div>
+@if (!Model.Any()) { <p>No se encontraron vuelos con esos criterios.</p> }

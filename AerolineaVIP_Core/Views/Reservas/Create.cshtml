@@ -1,13 +1,22 @@
 @model Vuelo
-@{ ViewData["Title"] = "Seleccionar asiento y pasajero"; }
-<h1>Seleccionar asiento y pasajero</h1>
-<p>@Model.RutaTexto · @Model.FechaTexto · @Model.HorarioTexto · @Model.PrecioTexto por pasajero</p>
-<p>En esta entrega, cada reserva registra un pasajero y un vuelo. Puede crear más reservas desde la búsqueda.</p>
-<div asp-validation-summary="All" class="text-danger"></div>
+@{ ViewData["Title"] = "Selección de vuelo y asiento"; }
+<div class="page-heading"><span class="eyebrow">PASO 1 DE 3 · ASIENTO Y PASAJERO</span><h1>Selección de vuelo y asiento</h1>
+<p>@Model.RutaTexto · @Model.DiaTexto @Model.FechaTexto · @Model.HorarioTexto · @Model.PrecioTexto por pasajero</p></div>
+
+<h2 class="h5">Disponibilidad de asientos</h2>
+<div class="d-flex flex-wrap gap-2 mb-2" aria-label="Mapa de asientos">
+@foreach (var a in Model.Asientos)
+{
+    <span class="badge @a.ClaseEstado p-2">@a.Codigo · @a.EstadoTexto</span>
+}
+</div>
+<p><a asp-action="Create" asp-route-vueloId="@Model._id" class="btn btn-sm btn-outline-secondary">Actualizar disponibilidad</a></p>
+<p class="text-muted">Después de confirmar puede añadir más pasajeros a la misma reserva mientras esté pendiente de pago.</p>
+
 <form asp-action="Create" method="post" class="row g-3">
     <input type="hidden" name="vueloId" value="@Model._id" />
     <div class="col-md-6"><label for="asiento" class="form-label">Asiento</label>
-        <select name="asiento" id="asiento" class="form-select" required>
+        <select name="asiento" id="asiento" class="form-select" required data-val="true" data-val-required="Seleccione un asiento.">
             <option value="">Seleccione un asiento disponible</option>
             @for (var i = 0; i < Model.Asientos.Count; i++)
             {
@@ -15,11 +24,10 @@
                 <option value="@(i + 1)" disabled="@a.Ocupado">@a.Codigo · @a.Ubicacion · @a.EstadoTexto</option>
             }
         </select>
+        <span class="text-danger field-validation-valid" data-valmsg-for="asiento" data-valmsg-replace="true"></span>
     </div>
-    <div class="col-md-6"><label for="documento" class="form-label">Documento de identidad</label><input id="documento" name="documento" class="form-control" required minlength="5" maxlength="20" /></div>
-    <div class="col-md-6"><label for="nombres" class="form-label">Nombres</label><input id="nombres" name="nombres" class="form-control" required maxlength="80" /></div>
-    <div class="col-md-6"><label for="apellidos" class="form-label">Apellidos</label><input id="apellidos" name="apellidos" class="form-control" required maxlength="80" /></div>
-    <div class="col-md-6"><label for="correo" class="form-label">Correo</label><input id="correo" name="correo" type="email" class="form-control" maxlength="200" /></div>
-    <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary">Volver</a></div>
+    <div class="col-md-6"></div>
+    <partial name="_DatosPasajero" />
+    <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary">Regresar</a></div>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

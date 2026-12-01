@@ -20,6 +20,17 @@ namespace AerolineaVIP_Core.Models
         [BsonIgnore]
         public string ImporteTexto => "$ " + importeTramo.ToString("N2", CultureInfo.InvariantCulture);
 
+        // DP-11: distribución física del Phenom 300E (no existe 1I por la puerta)
+        private static readonly string[] CodigosAsiento = { "", "1D", "2D", "2I", "3D", "3I", "4D", "4I" };
+
+        public static string CodigoAsiento(int numero) => numero >= 1 && numero <= 7 ? CodigosAsiento[numero] : numero.ToString();
+
+        [BsonIgnore]
+        public string AsientoTexto => CodigoAsiento(numeroAsiento);
+
+        [BsonIgnore]
+        public string CheckInTexto => checkIn == null ? "Pendiente" : checkIn.estado == "COMPLETADO" ? "Completado" : "Anulado";
+
         // PU-04: el asiento debe existir en la aeronave (1 a 7)
         public static bool AsientoValido(int numeroAsiento)
         {

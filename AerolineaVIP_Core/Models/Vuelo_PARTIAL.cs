@@ -62,6 +62,21 @@ namespace AerolineaVIP_Core.Models
         [BsonIgnore, ValidateNever]
         public string ClaseDisponibilidad => AsientosDisponibles == null ? "text-bg-secondary" : AsientosDisponibles == 0 ? "text-bg-danger" : "text-bg-success";
 
+        // Las frecuencias se expresan en hora continental de Ecuador (UTC-5)
+        [BsonIgnore, ValidateNever]
+        public DateTime SalidaUtc => DateTime.SpecifyKind(fechaOperacion.Date.Add(TimeSpan.Parse(frecuencia.horaSalida, CultureInfo.InvariantCulture)).AddHours(5), DateTimeKind.Utc);
+
+        // DP-07: se reserva hasta dos horas antes de la salida, con asientos libres y vuelo habilitado
+        [BsonIgnore, ValidateNever]
+        public bool AdmiteReserva => (estado == "PROGRAMADO" || estado == "CONFIRMADO") && AsientosDisponibles > 0 && SalidaUtc.AddHours(-2) > DateTime.UtcNow;
+
+        // DP-09: los vuelos del domingo solo se venden dentro de un itinerario
+        [BsonIgnore, ValidateNever]
+        public bool EsTramoDominical => frecuencia.diaSemana == 7;
+
+        // Precio total de un itinerario: suma de tarifas de sus tramos (DP-04)
+        public static string PrecioTotalTexto(IEnumerable<Vuelo> tramos) => "$ " + tramos.Sum(v => v.Precio).ToString("N2", CultureInfo.InvariantCulture);
+
         private static string Hora(string hora)
         {
             return hora.Length >= 5 ? hora.Substring(0, 5) : hora;

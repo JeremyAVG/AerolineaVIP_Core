@@ -12,8 +12,23 @@ public class VuelosController : Controller
 {
     private readonly AdministracionService _admin;
     private readonly VuelosService _vuelos;
-    public VuelosController(AdministracionService admin, VuelosService vuelos) { _admin = admin; _vuelos = vuelos; }
-    [AllowAnonymous] public async Task<IActionResult> Index(string? origen, string? destino, DateTime? fecha, int pasajeros = 1) { if (!ModelState.IsValid || pasajeros < 1 || pasajeros > 7) { ModelState.AddModelError("", "Revise la fecha y seleccione entre 1 y 7 pasajeros."); return View(new List<Vuelo>()); } ViewBag.Pasajeros = pasajeros; return View(await _vuelos.BuscarAsync(origen, destino, fecha, pasajeros)); }
+    private readonly InicioService _inicio;
+    public VuelosController(AdministracionService admin, VuelosService vuelos, InicioService inicio) { _admin = admin; _vuelos = vuelos; _inicio = inicio; }
+    // Pantallas 5 y 6: búsqueda pública de vuelos e itinerarios con escalas
+    [AllowAnonymous]
+    public async Task<IActionResult> Index(string? origen, string? destino, DateTime? fecha, int pasajeros = 1)
+    {
+        ViewBag.Aeropuertos = await _inicio.AeropuertosAsync();
+        ViewBag.Origen = origen; ViewBag.Destino = destino; ViewBag.Fecha = fecha?.ToString("yyyy-MM-dd"); ViewBag.Pasajeros = pasajeros;
+        if (!ModelState.IsValid || pasajeros < 1 || pasajeros > 7)
+        {
+            ModelState.AddModelError("", "Revise la fecha y seleccione entre 1 y 7 pasajeros.");
+            ViewBag.Itinerarios = new List<(Itinerario, List<Vuelo>, int)>();
+            return View(new List<Vuelo>());
+        }
+        ViewBag.Itinerarios = (await _vuelos.BuscarItinerariosAsync(origen, destino, fecha)).Where(i => i.Disponibles >= pasajeros).ToList();
+        return View(await _vuelos.BuscarAsync(origen, destino, fecha, pasajeros));
+    }
     [AllowAnonymous] public async Task<IActionResult> Details(string id) { var dato = await _vuelos.ObtenerDetalleAsync(id); return dato == null ? NotFound() : View(dato); }
     private async Task CargarAsync() { ViewBag.Rutas = new SelectList(await _admin.RutasAsync(), "_id", "RutaTexto"); ViewBag.Aeronaves = new SelectList(await _admin.AeronavesAsync(), "_id", "matricula"); ViewBag.RutasCompletas = await _admin.RutasAsync(); await Task.CompletedTask; }
 

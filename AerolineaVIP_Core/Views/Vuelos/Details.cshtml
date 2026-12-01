@@ -54,6 +54,10 @@
     <a asp-action="Index">Volver a la lista</a>
 </div>
 
-@if (Model.AsientosDisponibles > 0 && (Model.estado == "PROGRAMADO" || Model.estado == "CONFIRMADO")) {
+@if (Model.AdmiteReserva && !Model.EsTramoDominical) {
 <p><a asp-controller="Reservas" asp-action="Create" asp-route-vueloId="@Model._id" class="btn btn-primary">Seleccionar asiento y reservar</a></p>
 }
+else if (Model.EsTramoDominical) {
+<p class="text-muted">Este tramo del domingo se vende solo dentro de un itinerario completo con escalas.</p>
+}
+<p><a asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary btn-sm">Actualizar disponibilidad</a></p>

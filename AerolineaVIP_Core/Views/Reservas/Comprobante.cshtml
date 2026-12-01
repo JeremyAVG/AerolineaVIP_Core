@@ -1,11 +1,39 @@
 @model Compra
-@{ ViewData["Title"] = "Comprobante académico"; var reserva = (Reserva)ViewData["Reserva"]!; }
-<article class="card p-4">
-    <h1>Aerolínea VIP</h1><h2>Comprobante académico</h2>
-    <p>Reserva: @reserva.CodigoTexto · Estado de compra: @Model.estado</p>
-    <p>Total: @Model.ImporteTexto @Model.moneda</p>
-    @if (Model.importeReembolso != null) { <p>Reembolso simulado: USD @Model.importeReembolso.Value.ToString("N2")</p> }
-    @foreach (var c in Model.comprobantes) { <p>@c.tipo · @c.numero · @c.fechaEmision (UTC) · @c.estado</p> }
-    <p><strong>Operación simulada. Este documento no constituye factura tributaria ni documento autorizado.</strong></p>
+@{
+    ViewData["Title"] = "Comprobante académico";
+    var reserva = (Reserva)ViewData["Reserva"]!;
+    var asignaciones = (List<Asignacion>)ViewData["Asignaciones"]!;
+    var vuelos = (Dictionary<string, Vuelo>)ViewData["Vuelos"]!;
+    var pasajeros = (Dictionary<string, Pasajero>)ViewData["Pasajeros"]!;
+    var emisor = ViewData["Emisor"] as DatosEmisor;
+}
+<article class="card p-4 comprobante">
+    <header class="d-flex flex-wrap justify-content-between gap-3 border-bottom pb-3 mb-3">
+        <div>
+            <h1 class="h3 mb-1">@(emisor?.nombreComercial ?? "Aerolínea VIP")</h1>
+            @if (emisor != null) { <p class="mb-0 small">@emisor.identificacion · @emisor.direccion @(emisor.telefono != null ? "· " + emisor.telefono : "")</p> }
+        </div>
+        <div class="text-end">
+            <h2 class="h5 mb-1">Comprobante académico</h2>
+            <p class="mb-0">Reserva @reserva.CodigoTexto</p>
+            <p class="mb-0">Compra: @Model.estado</p>
+        </div>
+    </header>
+    <h3 class="h6">Documentos emitidos</h3>
+    <table class="table table-sm"><thead><tr><th>Tipo</th><th>Número</th><th>Emisión (UTC)</th><th>Estado</th></tr></thead><tbody>
+    @foreach (var c in Model.comprobantes) { <tr><td>@c.tipo</td><td>@c.numero</td><td>@c.fechaEmision.ToString("dd/MM/yyyy HH:mm")</td><td>@c.estado</td></tr> }
+    </tbody></table>
+    <h3 class="h6">Detalle</h3>
+    <table class="table table-sm"><thead><tr><th>Pasajero</th><th>Documento</th><th>Vuelo</th><th>Fecha</th><th>Asiento</th><th class="text-end">Importe</th></tr></thead><tbody>
+    @foreach (var a in asignaciones)
+    {
+        var v = vuelos.GetValueOrDefault(a.vueloId); var p = pasajeros.GetValueOrDefault(a.pasajeroId);
+        <tr><td>@p?.nombres @p?.apellidos</td><td>@p?.numeroDocumento</td><td>@v?.RutaTexto</td><td>@v?.FechaTexto @v?.HorarioTexto</td><td>@a.AsientoTexto</td><td class="text-end">@a.ImporteTexto</td></tr>
+    }
+    </tbody></table>
+    <p class="text-end mb-1"><strong>Total: @Model.ImporteTexto @Model.moneda</strong> (sin impuestos)</p>
+    @if (Model.importeReembolso > 0) { <p class="text-end">Reembolso simulado: USD @Model.importeReembolso.Value.ToString("N2")</p> }
+    @foreach (var pago in Model.pagos.Where(x => x.estado != "RECHAZADO")) { <p class="small mb-1">Pago simulado @pago.estado · @pago.marcaTarjeta **** @pago.ultimosCuatroDigitos · Operación @pago.codigoOperacion</p> }
+    <p class="mt-3 mb-0"><strong>@(emisor?.leyendaComprobante ?? "Operación simulada. Este documento no constituye factura tributaria ni documento autorizado.")</strong></p>
 </article>
-<p class="mt-3"><button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / guardar como PDF</button> <a asp-action="Details" asp-route-id="@reserva._id">Volver a reserva</a></p>
+<p class="mt-3 d-print-none"><button type="button" class="btn btn-primary" onclick="window.print()">Imprimir o guardar como PDF</button> <a asp-action="Details" asp-route-id="@reserva._id" class="btn btn-outline-secondary">Volver a la reserva</a></p>

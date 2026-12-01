@@ -1,0 +1,44 @@
+@model Itinerario
+@{
+    ViewData["Title"] = "Reserva de itinerario";
+    var vuelos = (List<Vuelo>)ViewBag.Vuelos;
+    var libres = (List<int>)ViewBag.Libres;
+}
+<div class="page-heading"><span class="eyebrow">PASO 1 DE 3 · ITINERARIO CON ESCALAS</span><h1>@Model.referencia · @Model.nombre</h1>
+<p>El pasajero ocupa el mismo asiento en todos los tramos. La disponibilidad es la del tramo más lleno.</p></div>
+
+<div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Tramo</th><th>Ruta</th><th>Fecha</th><th>Horario</th><th>Aeronave</th><th>Precio</th></tr></thead>
+    <tbody>
+    @for (var i = 0; i < vuelos.Count; i++)
+    {
+        <tr><td>@(i + 1)</td><td>@vuelos[i].RutaTexto</td><td>@vuelos[i].DiaTexto @vuelos[i].FechaTexto</td><td>@vuelos[i].HorarioTexto</td><td>@vuelos[i].AeronaveTexto</td><td>@vuelos[i].PrecioTexto</td></tr>
+    }
+    </tbody>
+</table></div>
+<p><strong>Total por pasajero: @Vuelo.PrecioTotalTexto(vuelos) USD</strong></p>
+
+@if (!Model.EstaActivo || libres.Count == 0)
+{
+    <div class="alert alert-warning">Este itinerario no tiene asientos disponibles en todos sus tramos.</div>
+}
+else
+{
+    <form asp-action="CreateItinerario" method="post" class="row g-3">
+        <input type="hidden" name="itinerarioId" value="@Model._id" />
+        <div class="col-md-6"><label for="asiento" class="form-label">Asiento (libre en todos los tramos)</label>
+            <select name="asiento" id="asiento" class="form-select" required data-val="true" data-val-required="Seleccione un asiento.">
+                <option value="">Seleccione un asiento</option>
+                @foreach (var n in libres)
+                {
+                    <option value="@n">@Asignacion.CodigoAsiento(n)</option>
+                }
+            </select>
+            <span class="text-danger field-validation-valid" data-valmsg-for="asiento" data-valmsg-replace="true"></span>
+        </div>
+        <div class="col-md-6"></div>
+        <partial name="_DatosPasajero" />
+        <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Index" class="btn btn-outline-secondary">Regresar</a></div>
+    </form>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

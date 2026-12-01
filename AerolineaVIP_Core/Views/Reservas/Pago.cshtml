@@ -1,11 +1,12 @@
 @model Reserva
-@{ ViewData["Title"] = "Pago simulado"; }
-<h1>Pago simulado</h1>
-<p>Reserva @Model.CodigoTexto. Operación académica en USD. Use únicamente datos ficticios.</p>
-<p>Ingrese solo los últimos cuatro dígitos de una tarjeta ficticia. <strong>0000</strong> produce un rechazo; otro valor de cuatro dígitos produce aprobación.</p>
+@{ ViewData["Title"] = "Proceso de compra y pago"; var total = (decimal)ViewData["Total"]!; }
+<div class="page-heading"><span class="eyebrow">PASO 3 DE 3 · PAGO SIMULADO</span><h1>Proceso de compra y pago</h1>
+<p>Reserva @Model.CodigoTexto · Total <strong>$ @total.ToString("N2") USD</strong>. Operación académica: no se realiza ningún cobro.</p></div>
+<div class="alert alert-secondary">Ingrese solo los <strong>últimos cuatro dígitos</strong> de una tarjeta ficticia. Nunca escriba un número completo ni el código de seguridad. <strong>0000</strong> produce un rechazo; cualquier otro valor de cuatro dígitos se aprueba.</div>
 <form asp-action="Pago" method="post" class="row g-3">
     <input type="hidden" name="id" value="@Model._id" />
-    <div class="col-md-6"><label for="titular" class="form-label">Titular ficticio</label><input id="titular" name="titular" class="form-control" maxlength="100" required autocomplete="off" /></div>
-    <div class="col-md-6"><label for="ultimosCuatro" class="form-label">Últimos cuatro dígitos ficticios</label><input id="ultimosCuatro" name="ultimosCuatro" class="form-control" pattern="[0-9]{4}" minlength="4" maxlength="4" required inputmode="numeric" autocomplete="off" /></div>
-    <div class="col-12"><button class="btn btn-primary">Procesar pago simulado</button> <a asp-action="Details" asp-route-id="@Model._id">Volver</a></div>
+    <div class="col-md-6"><label for="titular" class="form-label">Titular ficticio</label><input id="titular" name="titular" class="form-control" maxlength="100" required autocomplete="off" data-val="true" data-val-required="El titular es obligatorio." /><span class="text-danger field-validation-valid" data-valmsg-for="titular" data-valmsg-replace="true"></span></div>
+    <div class="col-md-6"><label for="ultimosCuatro" class="form-label">Últimos cuatro dígitos ficticios</label><input id="ultimosCuatro" name="ultimosCuatro" class="form-control" maxlength="4" required inputmode="numeric" autocomplete="off" data-val="true" data-val-required="Ingrese cuatro dígitos." data-val-regex="Ingrese exactamente cuatro dígitos." data-val-regex-pattern="^[0-9]{4}$" /><span class="text-danger field-validation-valid" data-valmsg-for="ultimosCuatro" data-valmsg-replace="true"></span></div>
+    <div class="col-12"><button class="btn btn-primary">Continuar con el pago</button> <a asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary">Volver</a></div>
 </form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

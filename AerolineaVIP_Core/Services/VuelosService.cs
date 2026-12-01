@@ -43,6 +43,28 @@ namespace AerolineaVIP_Core.Services
             return vuelos.Where(v => v.AsientosDisponibles >= pasajeros || string.IsNullOrWhiteSpace(origen) && string.IsNullOrWhiteSpace(destino) && !fecha.HasValue).ToList();
         }
 
+        // Pantalla 6 y DP-09: itinerarios activos con escalas (domingo) que coinciden con la búsqueda.
+        // La disponibilidad del itinerario es el mínimo de sus tramos.
+        public async Task<List<(Itinerario Itinerario, List<Vuelo> Vuelos, int Disponibles)>> BuscarItinerariosAsync(string? origen, string? destino, DateTime? fecha)
+        {
+            var resultado = new List<(Itinerario, List<Vuelo>, int)>();
+            var itinerarios = await _context.Itinerarios.Find(i => i.estado == "ACTIVO").ToListAsync();
+            var ids = itinerarios.SelectMany(i => i.tramos.Select(t => t.vueloId)).Distinct().ToList();
+            var porId = (await _context.Vuelos.Find(Builders<Vuelo>.Filter.In(v => v._id, ids)).ToListAsync()).ToDictionary(v => v._id);
+            var asignaciones = await _context.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, ids));
+            Vuelo.CalcularOcupacion(porId.Values, asignaciones);
+            foreach (var itinerario in itinerarios)
+            {
+                var vuelos = itinerario.TramosOrdenados().Where(t => porId.ContainsKey(t.vueloId)).Select(t => porId[t.vueloId]).ToList();
+                if (vuelos.Count == 0 || vuelos.Count != itinerario.tramos.Count || vuelos.Any(v => !v.AdmiteReserva)) continue;
+                if (!string.IsNullOrWhiteSpace(origen) && vuelos[0].ruta.origen.codigoIATA != origen.Trim().ToUpperInvariant()) continue;
+                if (!string.IsNullOrWhiteSpace(destino) && !vuelos.Any(v => v.ruta.destino.codigoIATA == destino.Trim().ToUpperInvariant())) continue;
+                if (fecha.HasValue && vuelos[0].fechaOperacion.Date != fecha.Value.Date) continue;
+                resultado.Add((itinerario, vuelos, vuelos.Min(v => v.AsientosDisponibles ?? 0)));
+            }
+            return resultado.OrderBy(r => r.Item2[0].SalidaUtc).ToList();
+        }
+
         public async Task<Vuelo?> ObtenerDetalleAsync(string? id)
         {
             if (string.IsNullOrEmpty(id) || !ObjectId.TryParse(id, out _))

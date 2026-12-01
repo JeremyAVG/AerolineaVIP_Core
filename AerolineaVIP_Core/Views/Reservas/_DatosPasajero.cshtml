@@ -1,0 +1,13 @@
+@* Campos comunes del pasajero (pantalla 9). ViewData["Personal"] muestra el campo de cliente para el Counter (DP-13). *@
+@if (ViewData["Personal"] is true)
+{
+    <div class="col-12">
+        <label for="cliente" class="form-label">Cliente titular (correo o usuario con rol Pasajero)</label>
+        <input id="cliente" name="cliente" class="form-control" required maxlength="256" autocomplete="off" />
+        <div class="form-text">Asistencia de Counter: la reserva queda a nombre de la cuenta del cliente, no del personal.</div>
+    </div>
+}
+<div class="col-md-6"><label for="documento" class="form-label">Documento de identidad</label><input id="documento" name="documento" class="form-control" required minlength="5" maxlength="20" data-val="true" data-val-required="El documento es obligatorio." data-val-length="El documento debe tener entre 5 y 20 caracteres." data-val-length-min="5" data-val-length-max="20" /><span class="text-danger field-validation-valid" data-valmsg-for="documento" data-valmsg-replace="true"></span></div>
+<div class="col-md-6"><label for="nombres" class="form-label">Nombres</label><input id="nombres" name="nombres" class="form-control" required maxlength="80" data-val="true" data-val-required="Los nombres son obligatorios." /><span class="text-danger field-validation-valid" data-valmsg-for="nombres" data-valmsg-replace="true"></span></div>
+<div class="col-md-6"><label for="apellidos" class="form-label">Apellidos</label><input id="apellidos" name="apellidos" class="form-control" required maxlength="80" data-val="true" data-val-required="Los apellidos son obligatorios." /><span class="text-danger field-validation-valid" data-valmsg-for="apellidos" data-valmsg-replace="true"></span></div>
+<div class="col-md-6"><label for="correo" class="form-label">Correo (opcional)</label><input id="correo" name="correo" type="email" class="form-control" maxlength="200" data-val="true" data-val-email="Ingrese un correo válido." /><span class="text-danger field-validation-valid" data-valmsg-for="correo" data-valmsg-replace="true"></span></div>

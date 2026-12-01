@@ -1,13 +1,45 @@
 @model IEnumerable<Reserva>
-@{ ViewData["Title"] = "Reservas y asistencia"; }
-<h1>Reservas y asistencia</h1>
-<p>Consulte el estado de sus reservas, pagos simulados y check-in.</p>
-<p><a class="btn btn-primary" asp-controller="Vuelos" asp-action="Index">Buscar vuelos</a></p>
+@{
+    ViewData["Title"] = "Consulta de reservas";
+    var personal = (bool)ViewBag.Personal;
+}
+<div class="page-heading"><span class="eyebrow">AEROLÍNEA VIP · RESERVAS</span><h1>@(personal ? "Reservas y asistencia" : "Mis reservas")</h1><p>Consulte el estado de las reservas, pagos simulados, check-in y comprobantes.</p></div>
+
+<form asp-action="Index" method="get" class="card p-3 mb-4" aria-label="Filtrar reservas">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-2">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var e in new[] { "PENDIENTE", "CONFIRMADA", "CANCELADA", "EXPIRADA" })
+                {
+                    <option value="@e" selected="@(e == (string?)ViewBag.Estado)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2"><label for="desde" class="form-label">Creada desde</label><input id="desde" name="desde" type="date" class="form-control" value="@ViewBag.Desde" /></div>
+        <div class="col-sm-6 col-lg-2"><label for="hasta" class="form-label">Hasta</label><input id="hasta" name="hasta" type="date" class="form-control" value="@ViewBag.Hasta" /></div>
+        <div class="col-sm-6 col-lg-2"><label for="codigo" class="form-label">Código</label><input id="codigo" name="codigo" class="form-control" maxlength="20" value="@ViewBag.Codigo" placeholder="RV-..." /></div>
+        @if (personal)
+        {
+            <div class="col-sm-6 col-lg-2"><label for="documento" class="form-label">Documento pasajero</label><input id="documento" name="documento" class="form-control" maxlength="20" value="@ViewBag.Documento" /></div>
+        }
+        <div class="col-lg-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Filtrar</button><a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a></div>
+    </div>
+</form>
+
+<p><a class="btn btn-primary" asp-controller="Vuelos" asp-action="Index">@(personal ? "Nueva reserva asistida" : "Buscar vuelos")</a></p>
 <div class="table-responsive">
-<table class="table table-striped"><thead><tr><th>Código</th><th>Creada (UTC)</th><th>Estado</th><th></th></tr></thead><tbody>
+<table class="table table-striped align-middle"><thead><tr><th>Código</th><th>Creada (UTC)</th><th>Vence (UTC)</th><th>Estado</th><th></th></tr></thead><tbody>
 @foreach (var reserva in Model)
 {
-    <tr><td>@reserva.CodigoTexto</td><td>@reserva.CreacionTexto</td><td>@reserva.estado</td><td><a asp-action="Details" asp-route-id="@reserva._id">Consultar</a></td></tr>
+    <tr>
+        <td>@reserva.CodigoTexto</td>
+        <td>@reserva.CreacionTexto</td>
+        <td>@(reserva.estado == "PENDIENTE" ? reserva.fechaExpiracion?.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+        <td><span class="badge @reserva.ClaseEstado">@reserva.estado</span></td>
+        <td><a asp-action="Details" asp-route-id="@reserva._id">Ver detalle</a></td>
+    </tr>
 }
 </tbody></table></div>
-@if (!Model.Any()) { <p>No se encontraron reservas para esta cuenta.</p> }
+@if (!Model.Any()) { <p>No se encontraron reservas con esos criterios.</p> }

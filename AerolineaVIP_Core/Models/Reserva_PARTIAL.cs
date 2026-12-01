@@ -14,6 +14,15 @@ namespace AerolineaVIP_Core.Models
         [BsonIgnore]
         public string CreacionTexto => fechaCreacion.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
+        [BsonIgnore]
+        public string ClaseEstado => estado switch
+        {
+            "CONFIRMADA" => "text-bg-success",
+            "PENDIENTE" => "text-bg-warning",
+            "CANCELADA" => "text-bg-danger",
+            _ => "text-bg-secondary"
+        };
+
         // DP-07: una reserva pendiente vencida se considera expirada
         public bool EstaVencida(DateTime ahoraUtc)
         {

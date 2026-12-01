@@ -48,6 +48,17 @@ namespace AerolineaVIP_Core.Services
             return (IdentityResult.Success, nuevo);
         }
 
+        // DP-13: el Counter reserva por un cliente EXISTENTE. Se busca por correo o usuario y
+        // solo se acepta una cuenta con rol Pasajero (nunca personal interno).
+        public async Task<IdentityUser?> BuscarClienteAsync(string? correoOUsuario)
+        {
+            if (string.IsNullOrWhiteSpace(correoOUsuario)) return null;
+            var texto = correoOUsuario.Trim();
+            var usuario = await _userManager.FindByEmailAsync(texto) ?? await _userManager.FindByNameAsync(texto);
+            if (usuario == null || !await _userManager.IsInRoleAsync(usuario, RolesSistema.Pasajero)) return null;
+            return usuario;
+        }
+
         // Cuentas creadas con un proveedor externo (Google): tambien quedan como Pasajero
         public async Task<IdentityResult> AsignarRolPublicoAsync(IdentityUser usuario)
         {
