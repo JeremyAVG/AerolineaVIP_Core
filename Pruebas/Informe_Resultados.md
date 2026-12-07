@@ -74,8 +74,8 @@ La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y
 | MOD-07 · Check-in | **APROBADO.** Ventana, elegibilidad y registro por tramo verificados. | CP-020 y CP-021 |
 | MOD-08 · Comprobantes | **APROBADO.** Factura y check-in persistidos y disponibles al titular. | CP-022 |
 | MOD-09 · Counter | **APROBADO.** Counter autenticado reservó para el titular, quien pudo consultar su reserva. | CP-023 y [captura de asistencia](Evidencias/Counter-asistencia.png) |
-| MOD-10 · Administración y reportes | **APROBADO** para gestión de aeronave y reporte de ocupación. Se abrió el listado de usuarios. **PENDIENTE** la evidencia de un recorrido completo del CRUD de usuarios. | CP-024, CP-025 y [reportes](Evidencias/Reportes.png) |
-| MOD-11 · Gestión de roles | **APROBADO** para consulta de los cuatro roles y verificación de asignaciones iniciales. **PENDIENTE** la evidencia funcional de alta, edición y eliminación de un rol adicional. | [Roles](Evidencias/Roles.png) y [cuentas de demostración](Evidencias/Verificacion-Cuentas.json) |
+| MOD-10 · Administración y reportes | **APROBADO.** Gestión de aeronave, reporte de ocupación y alta, consulta, edición y eliminación de una cuenta ficticia. | CP-024, CP-025, ADM-01, ADM-02, ADM-13 y [usuarios](Evidencias/Administracion-Usuarios.png) |
+| MOD-11 · Gestión de roles | **APROBADO.** Alta, consulta, edición y eliminación de roles, asignación y revocación, protección de los roles esenciales y restricciones de privilegios. | ADM-03 a ADM-12, [rol asignado](Evidencias/Administracion-Rol-asignado.png) y [roles esenciales](Evidencias/Administracion-Roles-esenciales.png) |
 | MOD-12 · Dashboard | **APROBADO.** Indicadores visibles para Administrador y acceso denegado a Pasajero. | CP-004 y [dashboard](Evidencias/Dashboard.png) |
 | MOD-13 · Login federado | **APROBADO.** Ingreso real con Google y una cuenta vinculada con el único rol Pasajero. | [Google OAuth](Evidencias/Google-Identity.json) |
 
@@ -93,6 +93,30 @@ El comprobador inicial marcó seis casos fallidos y siete pendientes por depende
 | ADM-12 | Consultar `/Roles/Usuarios` e intentar `POST /Roles/Crear` desde una sesión de Pasajero. | **FALLIDO** en el comprobador. Sin código HTTP de la denegación en el registro inicial. |
 
 Con un certificado local sintético se reprodujo el rechazo del cliente HTTP de Node antes de recibir respuesta. La revisión externa admite avisos duplicados, emite las solicitudes HTTPS desde la sesión de Edge y conserva métodos, rutas, estados HTTP y una consulta de Identity de solo lectura. La lógica de los controladores, sus filtros de rol y antiforgery, y las vistas permanecen en el árbol evaluado de `cf4d66d`.
+
+### Resultado de la ejecución administrativa corregida
+
+**13 APROBADOS, 0 FALLIDOS, 0 PENDIENTES.** La ejecución del 7 de diciembre usó `AerolineaVIP_Pruebas_Admin_29289e2643` en SQL Server y la base operacional aislada con el mismo nombre. [Verificación por caso](Evidencias/Administracion-Identity.json) · [Traza HTTPS](Evidencias/Administracion-HTTP.json) · [Consultas de solo lectura en SQL Server](Evidencias/Administracion-SQL.json).
+
+La consulta de la primera base confirmó que el usuario `cierreusuario` y el rol `Consulta de prueba` ya se habían creado. La segunda ejecución contó 22 pares de avisos visibles. Esto confirma la duplicación de mensajes en la interfaz y explica por qué exigir un único aviso podía interrumpir ADM-01 y ADM-03 después de que el servidor ya había escrito. La duplicación visual quedó documentada y permanece en la versión congelada. Las excepciones originales de ADM-09 a ADM-12 quedaron sin detalle. Al usar HTTPS desde Edge, las cuatro operaciones comprobaron los controles de acceso previstos sin cambiar la aplicación.
+
+La traza tiene 91 respuestas HTTP y 21 cancelaciones del seguimiento automático de redirecciones. Cada cancelación coincide con el destino de una respuesta 302 de su propio caso. El resultado se verificó con el mensaje de la aplicación, una consulta posterior o el destino de acceso denegado, según el escenario. La consulta final de SQL confirmó los cuatro roles y cuentas iniciales y la ausencia del usuario y el rol temporales.
+
+| Caso | Resultado observado | Estado |
+| --- | --- | --- |
+| ADM-01 | Identity creó la cuenta ficticia y mostró el rol Pasajero. | **APROBADO** |
+| ADM-02 | La nueva consulta devolvió los datos editados con el identificador original. | **APROBADO** |
+| ADM-03 | Se creó un único rol y se rechazó la solicitud con nombre duplicado. | **APROBADO** |
+| ADM-04 | El rol se consultó con el nombre nuevo y el mismo identificador. | **APROBADO** |
+| ADM-05 | El rol adicional quedó asociado al usuario. [Captura](Evidencias/Administracion-Rol-asignado.png). | **APROBADO** |
+| ADM-06 | El sistema rechazó borrar el rol mientras tenía un usuario asignado. | **APROBADO** |
+| ADM-07 | Se retiró el rol adicional y el usuario conservó Pasajero. | **APROBADO** |
+| ADM-08 | El rol sin asignaciones desapareció del listado y de la consulta final SQL. | **APROBADO** |
+| ADM-09 | Desde Administrador se rechazaron ambas asignaciones elevadas. La cuenta conservó sus permisos. | **APROBADO** |
+| ADM-10 | Se rechazaron el cambio de nombre y la eliminación de cada uno de los cuatro roles esenciales. [Captura](Evidencias/Administracion-Roles-esenciales.png). | **APROBADO** |
+| ADM-11 | La cuenta inicial de Superusuario quedó protegida frente a la eliminación y el retiro de su propio rol. | **APROBADO** |
+| ADM-12 | El GET y el POST de Pasajero redirigieron a `/Identity/Account/AccessDenied`. La consulta posterior confirmó que no se creó el rol. | **APROBADO** |
+| ADM-13 | Tras eliminar al usuario ficticio, su consulta individual devolvió HTTP 404. [Captura](Evidencias/Administracion-Usuarios.png). | **APROBADO** |
 
 ### Estado actualizado de los casos académicos
 

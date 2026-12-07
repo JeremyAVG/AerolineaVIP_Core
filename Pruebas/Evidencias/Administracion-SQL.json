@@ -1,0 +1,105 @@
+{
+  "consulta": "Solo lectura. Roles, número de asignaciones y pertenencia de cuentas ficticias.",
+  "ejecucionOriginal": {
+    "baseAislada": "AerolineaVIP_Pruebas_Admin_f7ddd9aa8b",
+    "estado": "CONSULTADO",
+    "filas": [
+      {
+        "entidad": "ROL",
+        "nombre": "Administrador",
+        "valor": "1"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Consulta de prueba",
+        "valor": "0"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Counter",
+        "valor": "1"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Pasajero",
+        "valor": "2"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Superusuario",
+        "valor": "1"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "admin01",
+        "valor": "Administrador"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "cierreusuario",
+        "valor": "Pasajero"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "counter01",
+        "valor": "Counter"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "pasajero01",
+        "valor": "Pasajero"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "superusuario",
+        "valor": "Superusuario"
+      }
+    ]
+  },
+  "ejecucionActual": {
+    "baseAislada": "AerolineaVIP_Pruebas_Admin_29289e2643",
+    "estado": "CONSULTADO",
+    "filas": [
+      {
+        "entidad": "ROL",
+        "nombre": "Administrador",
+        "valor": "1"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Counter",
+        "valor": "1"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Pasajero",
+        "valor": "1"
+      },
+      {
+        "entidad": "ROL",
+        "nombre": "Superusuario",
+        "valor": "1"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "admin01",
+        "valor": "Administrador"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "counter01",
+        "valor": "Counter"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "pasajero01",
+        "valor": "Pasajero"
+      },
+      {
+        "entidad": "USUARIO",
+        "nombre": "superusuario",
+        "valor": "Superusuario"
+      }
+    ]
+  }
+}

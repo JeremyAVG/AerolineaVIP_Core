@@ -64,9 +64,24 @@ Estas verificaciones amplían la evidencia de las políticas del grupo. Los iden
 | DP-08 / RG-20 | Reserva pagada y escritura de asignación rechazada en la base aislada | La cancelación es atómica. El rechazo conserva la reserva y asignación confirmadas y la compra pagada |
 | MOD-01 · Credenciales de demostración | Inicio por HTTPS con superusuario, admin01, counter01 y pasajero01. Consulta de los roles en SQL Server aislado | Las cuatro cuentas ingresan con su rol esperado. [Evidencia sin claves](Evidencias/Verificacion-Cuentas.json) |
 | MOD-13 · Google OAuth | Inicio de sesión real por HTTPS con el almacén de secretos de Visual Studio y callback `/signin-google` | Identity vincula la cuenta externa y le asigna únicamente Pasajero. [Evidencia](Evidencias/Google-Identity.json) |
-| MOD-10 · ADM-01, ADM-02 y ADM-13 | Crear, editar y eliminar una cuenta ficticia en Identity aislado | Consultar la cuenta con su rol y cambios. Tras eliminarla, su consulta individual devuelve 404 |
-| MOD-11 · ADM-03 a ADM-08 | Crear, consultar, renombrar, asignar, retirar y eliminar un rol adicional | Rechazar el nombre duplicado y la eliminación con usuarios asignados. Eliminar el rol una vez retirado |
-| MOD-10 y MOD-11 · ADM-09 a ADM-12 | Solicitudes con sesiones de Administrador, Superusuario y Pasajero | Rechazar la escalada de rol, proteger los roles y cuentas esenciales y denegar las operaciones administrativas de Pasajero |
+
+### Casos administrativos adicionales
+
+| Caso | Módulo | Operación en Identity aislado | Resultado esperado | Estado |
+| --- | --- | --- | --- | --- |
+| ADM-01 | MOD-10 | Crear y consultar una cuenta ficticia | La cuenta existe con el rol Pasajero | **APROBADO** |
+| ADM-02 | MOD-10 | Cambiar usuario y correo | La consulta devuelve los datos nuevos del mismo usuario | **APROBADO** |
+| ADM-03 | MOD-11 | Crear y consultar un rol y repetir el nombre | El nombre único se registra y el duplicado se rechaza | **APROBADO** |
+| ADM-04 | MOD-11 | Renombrar el rol de prueba | La consulta conserva el identificador y muestra el nombre nuevo | **APROBADO** |
+| ADM-05 | MOD-11 | Asignar el rol adicional al usuario | El rol aparece entre sus asignaciones | **APROBADO** |
+| ADM-06 | MOD-11 | Eliminar un rol con un usuario asociado | El servidor rechaza el borrado | **APROBADO** |
+| ADM-07 | MOD-11 | Retirar la asignación del rol adicional | El usuario conserva Pasajero y pierde el rol temporal | **APROBADO** |
+| ADM-08 | MOD-11 | Eliminar el rol ya desasignado | El rol deja de aparecer en Identity | **APROBADO** |
+| ADM-09 | MOD-11 | Asignar Superusuario y Administrador desde Administrador | Ambas solicitudes se rechazan y los permisos se conservan | **APROBADO** |
+| ADM-10 | MOD-11 | Renombrar y eliminar cada rol esencial | Los cuatro roles conservan nombre e identificador | **APROBADO** |
+| ADM-11 | MOD-10 y MOD-11 | Borrar la cuenta inicial y retirar el propio rol de Superusuario | Se conservan la cuenta y el rol esencial | **APROBADO** |
+| ADM-12 | MOD-10 y MOD-11 | Consultar usuarios y crear un rol desde Pasajero | Ambas peticiones devuelven acceso denegado sin crear el rol | **APROBADO** |
+| ADM-13 | MOD-10 | Eliminar la cuenta de prueba y consultar su identificador | La cuenta desaparece y la consulta individual devuelve 404 | **APROBADO** |
 
 
-El resultado consolidado está en el [informe de resultados](Informe_Resultados.md). Se contabiliza cada CP una sola vez. El [primer intento administrativo](Evidencias/Administracion-Intento-Original.json) se conserva como verificación complementaria.
+La [ejecución corregida](Evidencias/Administracion-Identity.json), sus [trazas HTTPS](Evidencias/Administracion-HTTP.json) y la [consulta SQL](Evidencias/Administracion-SQL.json) acompañan el [informe de resultados](Informe_Resultados.md). Los 13 ADM se contabilizan por separado de los 32 CP académicos. También se conserva el [primer intento administrativo](Evidencias/Administracion-Intento-Original.json).
