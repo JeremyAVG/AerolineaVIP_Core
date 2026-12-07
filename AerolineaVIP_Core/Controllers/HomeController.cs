@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using AerolineaVIP_Core.Models;
 using System.Diagnostics;
 using AerolineaVIP_Core.Services;
 
@@ -24,7 +23,8 @@ namespace AerolineaVIP_Core.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            ViewData["Solicitud"] = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            return View();
         }
     }
 }

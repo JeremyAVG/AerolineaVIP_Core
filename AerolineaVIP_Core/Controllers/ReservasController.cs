@@ -39,17 +39,16 @@ public class ReservasController(ReservasService reservas, VuelosService vuelos, 
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Required] string vueloId, [Range(1, 7)] int asiento, [Required, StringLength(20, MinimumLength = 5)] string documento,
-        [Required, StringLength(80)] string nombres, [Required, StringLength(80)] string apellidos, [EmailAddress] string? correo, string? cliente)
+    public async Task<IActionResult> Create([Required] string vueloId, [Range(1, 7)] int asiento, [Bind("numeroDocumento,nombres,apellidos,correo")] Pasajero pasajero, string? cliente)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Revise asiento, documento, nombres, apellidos y correo.";
-            return RedirectToAction(nameof(Create), new { vueloId });
+            ViewData["FormularioPasajero"] = pasajero;
+            return await Create(vueloId);
         }
         var (titular, error) = await ResolverTitularAsync(cliente);
         if (titular == null) { TempData["Error"] = error; return RedirectToAction(nameof(Create), new { vueloId }); }
-        var resultado = await reservas.CrearAsync(titular, vueloId, asiento, documento, nombres, apellidos, correo);
+        var resultado = await reservas.CrearAsync(titular, vueloId, asiento, pasajero, Titular);
         TempData[resultado.Id == null ? "Error" : "Exito"] = resultado.Mensaje;
         return resultado.Id == null ? RedirectToAction(nameof(Create), new { vueloId }) : RedirectToAction(nameof(Details), new { id = resultado.Id });
     }
@@ -64,32 +63,30 @@ public class ReservasController(ReservasService reservas, VuelosService vuelos, 
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateItinerario([Required] string itinerarioId, [Range(1, 7)] int asiento, [Required, StringLength(20, MinimumLength = 5)] string documento,
-        [Required, StringLength(80)] string nombres, [Required, StringLength(80)] string apellidos, [EmailAddress] string? correo, string? cliente)
+    public async Task<IActionResult> CreateItinerario([Required] string itinerarioId, [Range(1, 7)] int asiento, [Bind("numeroDocumento,nombres,apellidos,correo")] Pasajero pasajero, string? cliente)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Revise asiento, documento, nombres, apellidos y correo.";
-            return RedirectToAction(nameof(CreateItinerario), new { itinerarioId });
+            ViewData["FormularioPasajero"] = pasajero;
+            return await CreateItinerario(itinerarioId);
         }
         var (titular, error) = await ResolverTitularAsync(cliente);
         if (titular == null) { TempData["Error"] = error; return RedirectToAction(nameof(CreateItinerario), new { itinerarioId }); }
-        var resultado = await reservas.CrearItinerarioAsync(titular, itinerarioId, asiento, documento, nombres, apellidos, correo);
+        var resultado = await reservas.CrearItinerarioAsync(titular, itinerarioId, asiento, pasajero, Titular);
         TempData[resultado.Id == null ? "Error" : "Exito"] = resultado.Mensaje;
         return resultado.Id == null ? RedirectToAction(nameof(CreateItinerario), new { itinerarioId }) : RedirectToAction(nameof(Details), new { id = resultado.Id });
     }
 
     // Pantalla 9: añadir pasajero a una reserva pendiente
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> AgregarPasajero([Required] string id, [Range(1, 7)] int asiento, [Required, StringLength(20, MinimumLength = 5)] string documento,
-        [Required, StringLength(80)] string nombres, [Required, StringLength(80)] string apellidos, [EmailAddress] string? correo)
+    public async Task<IActionResult> AgregarPasajero([Required] string id, [Range(1, 7)] int asiento, [Bind("numeroDocumento,nombres,apellidos,correo")] Pasajero pasajero)
     {
         if (!ModelState.IsValid)
         {
-            TempData["Error"] = "Revise asiento, documento, nombres, apellidos y correo del pasajero adicional.";
-            return RedirectToAction(nameof(Details), new { id });
+            ViewData["FormularioPasajero"] = pasajero;
+            return await Details(id);
         }
-        var (ok, mensaje) = await reservas.AgregarPasajeroAsync(id, Titular, Personal, asiento, documento, nombres, apellidos, correo);
+        var (ok, mensaje) = await reservas.AgregarPasajeroAsync(id, Titular, Personal, asiento, pasajero);
         TempData[ok ? "Exito" : "Error"] = mensaje;
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -108,7 +105,7 @@ public class ReservasController(ReservasService reservas, VuelosService vuelos, 
         ViewData["PuedeOperar"] = reserva.usuarioId == Titular || Personal;
         ViewData["Personal"] = Personal;
         ViewData["AsientosLibres"] = reserva.estado == "PENDIENTE" ? await reservas.AsientosLibresAsync(asignaciones) : new List<int>();
-        return View(reserva);
+        return View(nameof(Details), reserva);
     }
 
     // Pantalla 11: pago simulado (titular o personal que asiste al cliente)
@@ -118,7 +115,7 @@ public class ReservasController(ReservasService reservas, VuelosService vuelos, 
         if (reserva == null) return NotFound();
         var compra = await reservas.CompraAsync(id);
         ViewData["Total"] = compra?.estado == "PENDIENTE" ? compra.importe
-            : (await reservas.AsignacionesAsync(id)).Where(a => a.estado == "PENDIENTE").Sum(a => a.importeTramo);
+            : Compra.CalcularImporte((await reservas.AsignacionesAsync(id)).Where(a => a.estado == "PENDIENTE"));
         return View(reserva);
     }
 
@@ -158,7 +155,7 @@ public class ReservasController(ReservasService reservas, VuelosService vuelos, 
     [Authorize(Roles = RolesSistema.PersonalInterno)]
     public async Task<IActionResult> AnularCheckIn(string id, string asignacionId)
     {
-        var mensaje = await reservas.AnularCheckInAsync(id, asignacionId);
+        var mensaje = await reservas.AnularCheckInAsync(id, asignacionId, Titular);
         TempData[mensaje.StartsWith("Check-in anulado") ? "Exito" : "Error"] = mensaje;
         return RedirectToAction(nameof(Details), new { id });
     }

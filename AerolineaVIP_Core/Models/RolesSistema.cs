@@ -19,7 +19,7 @@ namespace AerolineaVIP_Core.Models
 
         public static bool EsRolBase(string? nombre)
         {
-            return nombre != null && Todos.Contains(nombre);
+            return nombre != null && Todos.Contains(nombre, StringComparer.OrdinalIgnoreCase);
         }
     }
 }

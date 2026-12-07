@@ -27,10 +27,18 @@
                 <td>@rol.Name</td>
                 <td>@conteo[rol.Name!]</td>
                 <td class="text-end">
+                    @if (!RolesSistema.EsRolBase(rol.Name))
+                    {
+                        <form asp-action="Editar" method="post" class="d-inline-flex gap-2">
+                            <input type="hidden" name="id" value="@rol.Id" />
+                            <input name="nombre" class="form-control form-control-sm" value="@rol.Name" aria-label="Nuevo nombre del rol @rol.Name" required maxlength="30" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Renombrar</button>
+                        </form>
                     <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar el rol @rol.Name?');">
                         <input type="hidden" name="id" value="@rol.Id" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
                     </form>
+                    }
                 </td>
             </tr>
         }
@@ -40,7 +48,7 @@
 <h2 class="h5 mt-4">Crear rol</h2>
 <form asp-action="Crear" method="post" class="row g-2">
     <div class="col-sm-6 col-md-4">
-        <input name="nombre" class="form-control" placeholder="Nombre del rol" maxlength="30" required />
+        <input name="nombre" class="form-control" aria-label="Nombre del rol" placeholder="Nombre del rol" maxlength="30" required />
     </div>
     <div class="col-auto">
         <button type="submit" class="btn btn-primary">Crear</button>

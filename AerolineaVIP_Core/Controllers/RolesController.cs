@@ -13,9 +13,12 @@ namespace AerolineaVIP_Core.Controllers
     {
         private readonly RolesService _roles;
 
-        public RolesController(RolesService roles)
+        private readonly CuentaService _cuentas;
+
+        public RolesController(RolesService roles, CuentaService cuentas)
         {
             _roles = roles;
+            _cuentas = cuentas;
         }
 
         public async Task<IActionResult> Index()
@@ -38,6 +41,36 @@ namespace AerolineaVIP_Core.Controllers
         {
             Informar(await _roles.EliminarRolAsync(id), "Rol eliminado correctamente.");
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(string id, string nombre)
+        {
+            Informar(await _roles.EditarRolAsync(id, nombre), "Rol actualizado.");
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> CrearUsuario(string nombre, string correo, string clave)
+        {
+            var (resultado, _) = await _cuentas.RegistrarAsync(nombre, correo, clave, RolesSistema.Pasajero);
+            Informar(resultado, "Cuenta de pasajero creada. Puede administrar sus roles.");
+            return RedirectToAction(nameof(Usuarios));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditarUsuario(string id, string nombre, string correo)
+        {
+            Informar(await _roles.EditarUsuarioAsync(id, nombre, correo, EsSuperusuario()), "Cuenta actualizada.");
+            return RedirectToAction(nameof(Usuarios));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarUsuario(string id)
+        {
+            var actor = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            Informar(await _roles.EliminarUsuarioAsync(id, actor, EsSuperusuario()), "Cuenta eliminada.");
+            return RedirectToAction(nameof(Usuarios));
         }
 
         public async Task<IActionResult> Usuarios()

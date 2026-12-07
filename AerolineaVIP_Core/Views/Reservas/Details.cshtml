@@ -71,7 +71,8 @@
             </select>
         </div>
         <div class="col-md-6"></div>
-        <partial name="_DatosPasajero" view-data="@(new ViewDataDictionary(ViewData) { ["Personal"] = false })" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <partial name="_DatosPasajero" model="@(ViewData["FormularioPasajero"] as Pasajero ?? new Pasajero())" view-data="@(new ViewDataDictionary(ViewData) { ["Personal"] = false })" />
         <div class="col-12"><button class="btn btn-outline-primary" type="submit">Guardar datos y añadir pasajero</button></div>
     </form>
 }

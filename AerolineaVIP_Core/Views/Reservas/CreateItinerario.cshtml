@@ -37,7 +37,8 @@ else
             <span class="text-danger field-validation-valid" data-valmsg-for="asiento" data-valmsg-replace="true"></span>
         </div>
         <div class="col-md-6"></div>
-        <partial name="_DatosPasajero" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <partial name="_DatosPasajero" model="@(ViewData["FormularioPasajero"] as Pasajero ?? new Pasajero())" />
         <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Index" class="btn btn-outline-secondary">Regresar</a></div>
     </form>
 }

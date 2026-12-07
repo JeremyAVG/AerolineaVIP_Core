@@ -6,7 +6,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(RutaMetadata))]
+    [ModelMetadataType(typeof(Ruta.Metadata))]
     public partial class Ruta
     {
         private static readonly string[] Dias = { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
@@ -33,16 +33,16 @@ namespace AerolineaVIP_Core.Models
         {
             return dia >= 1 && dia <= 7 ? Dias[dia] : "";
         }
-    }
 
-    public class RutaMetadata
-    {
-        [Required(ErrorMessage = "La tarifa es obligatoria.")]
-        [Range(0.01, 100000, ErrorMessage = "La tarifa debe ser mayor que cero.")]
-        [Display(Name = "Tarifa referencial (USD)")]
-        public decimal tarifaReferencial { get; set; }
+        public class Metadata
+        {
+            [Required(ErrorMessage = "La tarifa es obligatoria.")]
+            [Range(0.01, 100000, ErrorMessage = "La tarifa debe ser mayor que cero.")]
+            [Display(Name = "Tarifa referencial (USD)")]
+            public decimal tarifaReferencial { get; set; }
 
-        [Display(Name = "Activa")]
-        public bool activa { get; set; }
+            [Display(Name = "Activa")]
+            public bool activa { get; set; }
+        }
     }
 }

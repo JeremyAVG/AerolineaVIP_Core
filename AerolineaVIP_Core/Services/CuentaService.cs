@@ -30,6 +30,12 @@ namespace AerolineaVIP_Core.Services
                 return (IdentityResult.Failed(new IdentityError { Code = "RolNoPermitido", Description = "El registro publico solo permite el rol Pasajero." }), null);
             }
 
+            if (string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(clave))
+                return (IdentityResult.Failed(new IdentityError { Description = "Usuario, correo y contraseña son obligatorios." }), null);
+
+            if (IdentitySeeder.EsCuentaInicial(usuario, correo))
+                return (IdentityResult.Failed(new IdentityError { Description = "El nombre de usuario o correo no está disponible." }), null);
+
             var nuevo = new IdentityUser { UserName = usuario, Email = correo };
             var creado = await _userManager.CreateAsync(nuevo, clave);
             if (!creado.Succeeded)
@@ -56,6 +62,7 @@ namespace AerolineaVIP_Core.Services
             var texto = correoOUsuario.Trim();
             var usuario = await _userManager.FindByEmailAsync(texto) ?? await _userManager.FindByNameAsync(texto);
             if (usuario == null || !await _userManager.IsInRoleAsync(usuario, RolesSistema.Pasajero)) return null;
+            if ((await _userManager.GetRolesAsync(usuario)).Any(rol => rol is RolesSistema.Superusuario or RolesSistema.Administrador or RolesSistema.Counter)) return null;
             return usuario;
         }
 

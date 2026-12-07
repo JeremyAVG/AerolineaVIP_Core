@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Security.Cryptography;
 using AerolineaVIP_Core.Data;
@@ -9,8 +8,33 @@ using MongoDB.Driver;
 namespace AerolineaVIP_Core.Services;
 
 // Operaciones del pasajero y del Counter. Identity entrega el titular; el formulario nunca decide usuario, precio ni estado.
-public class ReservasService(AerolineaMongoContext db)
+public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> logger)
 {
+    private static readonly SemaphoreSlim Operaciones = new(1, 1);
+
+    private static async Task<T> EjecutarOperacionAsync<T>(Func<Task<T>> operacion)
+    {
+        await Operaciones.WaitAsync();
+        try { return await operacion(); }
+        finally { Operaciones.Release(); }
+    }
+
+    private async Task RegistrarOperacionAsync(string actorId, string reservaId, string operacion, string resultado)
+    {
+        try
+        {
+            await db.Auditoria.InsertOneAsync(new Auditoria
+            {
+                actorId = actorId, entidadId = reservaId, tipoEntidad = "Reserva",
+                operacion = operacion, resultado = resultado, fechaUtc = DateTime.UtcNow
+            });
+        }
+        catch (MongoException ex)
+        {
+            logger.LogError(ex, "Falló el registro de auditoría de {Operacion} para la reserva {ReservaId}.", operacion, reservaId);
+        }
+    }
+
     private static int Identificador() => RandomNumberGenerator.GetInt32(100000, int.MaxValue);
     private static bool IdValido(string? id) => ObjectId.TryParse(id, out _);
 
@@ -33,7 +57,7 @@ public class ReservasService(AerolineaMongoContext db)
     public async Task<List<Reserva>> ListarAsync(string usuarioId, bool personal, string? estado = null, DateTime? desde = null,
         DateTime? hasta = null, string? codigo = null, string? documento = null)
     {
-        await ExpirarAsync();
+        await EjecutarOperacionAsync(async () => { await ExpirarAsync(); return true; });
         var f = Builders<Reserva>.Filter;
         var filtro = personal ? f.Empty : f.Eq(r => r.usuarioId, usuarioId);
         if (!string.IsNullOrWhiteSpace(estado)) filtro &= f.Eq(r => r.estado, estado.Trim().ToUpperInvariant());
@@ -50,7 +74,10 @@ public class ReservasService(AerolineaMongoContext db)
         return await db.Reservas.Find(filtro).SortByDescending(r => r.fechaCreacion).ToListAsync();
     }
 
-    public async Task<Reserva?> ObtenerAsync(string? id, string usuarioId, bool personal)
+    public Task<Reserva?> ObtenerAsync(string? id, string usuarioId, bool personal) =>
+        EjecutarOperacionAsync(() => ObtenerConExpiracionAsync(id, usuarioId, personal));
+
+    private async Task<Reserva?> ObtenerConExpiracionAsync(string? id, string usuarioId, bool personal)
     {
         if (!IdValido(id)) return null;
         await ExpirarAsync();
@@ -84,6 +111,11 @@ public class ReservasService(AerolineaMongoContext db)
         var ids = itinerario.TramosOrdenados().Select(t => t.vueloId).ToList();
         var porId = (await db.Vuelos.Find(Builders<Vuelo>.Filter.In(v => v._id, ids)).ToListAsync()).ToDictionary(v => v._id);
         var vuelos = ids.Where(porId.ContainsKey).Select(id => porId[id]).ToList();
+        if (!itinerario.EstaActivo || vuelos.Count == 0 || vuelos.Count != ids.Count || !itinerario.TieneContinuidad(porId) ||
+            vuelos.Any(v => !v.HorarioValido || v.aeronave == null || v.estado is not ("PROGRAMADO" or "CONFIRMADO") ||
+                v.SalidaUtc.AddHours(-2) <= DateTime.UtcNow) ||
+            (vuelos.Any(v => v.EsTramoDominical) && !Itinerario.ConexionGalapagosValida(vuelos, AdministracionService.MinutosConexion)))
+            return (itinerario, vuelos, new());
         var ocupadas = await db.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, ids));
         var libres = Enumerable.Range(1, Vuelo.CapacidadMaximaPorVuelo)
             .Where(n => vuelos.All(v => !ocupadas.Any(a => a.vueloId == v._id && a.numeroAsiento == n))).ToList();
@@ -91,8 +123,12 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     // Pantallas 8-10: reserva de un vuelo individual (no se venden tramos dominicales aislados, DP-09)
-    public async Task<(string? Id, string Mensaje)> CrearAsync(string usuarioId, string vueloId, int asiento,
-        string documento, string nombres, string apellidos, string? correo)
+    public Task<(string? Id, string Mensaje)> CrearAsync(string usuarioId, string vueloId, int asiento,
+        Pasajero datosPasajero, string? actorId = null) =>
+        EjecutarOperacionAsync(() => CrearVueloAsync(usuarioId, vueloId, asiento, datosPasajero, actorId));
+
+    private async Task<(string? Id, string Mensaje)> CrearVueloAsync(string usuarioId, string vueloId, int asiento,
+        Pasajero datosPasajero, string? actorId)
     {
         await ExpirarAsync();
         if (!IdValido(vueloId)) return (null, "Seleccione un vuelo válido.");
@@ -100,18 +136,26 @@ public class ReservasService(AerolineaMongoContext db)
         if (vuelo == null) return (null, "El vuelo ya no admite reservas.");
         if (vuelo.frecuencia.diaSemana == 7)
             return (null, "Los vuelos del domingo se venden solo como itinerario completo con escalas. Búsquelo en la sección de itinerarios.");
-        return await CrearEnVuelosAsync(usuarioId, new List<Vuelo> { vuelo }, asiento, documento, nombres, apellidos, correo);
+        return await CrearEnVuelosAsync(usuarioId, new List<Vuelo> { vuelo }, asiento, datosPasajero, actorId);
     }
 
     // DP-09 / DP-10: reserva de un itinerario completo; el pasajero ocupa el mismo asiento en cada tramo
-    public async Task<(string? Id, string Mensaje)> CrearItinerarioAsync(string usuarioId, string itinerarioId, int asiento,
-        string documento, string nombres, string apellidos, string? correo)
+    public Task<(string? Id, string Mensaje)> CrearItinerarioAsync(string usuarioId, string itinerarioId, int asiento,
+        Pasajero datosPasajero, string? actorId = null) =>
+        EjecutarOperacionAsync(() => CrearItinerarioInternoAsync(usuarioId, itinerarioId, asiento, datosPasajero, actorId));
+
+    private async Task<(string? Id, string Mensaje)> CrearItinerarioInternoAsync(string usuarioId, string itinerarioId, int asiento,
+        Pasajero datosPasajero, string? actorId)
     {
         await ExpirarAsync();
         var (itinerario, vuelos, _) = await DisponibilidadItinerarioAsync(itinerarioId);
         if (itinerario == null || !itinerario.EstaActivo) return (null, "El itinerario no está disponible para la venta.");
         if (vuelos.Count != itinerario.tramos.Count || vuelos.Count == 0) return (null, "El itinerario tiene tramos sin vuelo. Solicite revisión administrativa.");
-        return await CrearEnVuelosAsync(usuarioId, vuelos, asiento, documento, nombres, apellidos, correo);
+        var porId = vuelos.ToDictionary(v => v._id);
+        if (!itinerario.TieneContinuidad(porId) || (vuelos.Any(v => v.EsTramoDominical) &&
+            !Itinerario.ConexionGalapagosValida(vuelos, AdministracionService.MinutosConexion)))
+            return (null, "El itinerario no tiene una conexión válida.");
+        return await CrearEnVuelosAsync(usuarioId, vuelos, asiento, datosPasajero, actorId);
     }
 
     // Asientos libres en todos los vuelos de la reserva (para añadir otro pasajero)
@@ -125,10 +169,14 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     // Pantalla 9 "añadir pasajero": agrega otro pasajero a una reserva pendiente sin compra iniciada
-    public async Task<(bool Ok, string Mensaje)> AgregarPasajeroAsync(string reservaId, string usuarioId, bool personal, int asiento,
-        string documento, string nombres, string apellidos, string? correo)
+    public Task<(bool Ok, string Mensaje)> AgregarPasajeroAsync(string reservaId, string usuarioId, bool personal, int asiento,
+        Pasajero datosPasajero) =>
+        EjecutarOperacionAsync(() => AgregarPasajeroInternoAsync(reservaId, usuarioId, personal, asiento, datosPasajero));
+
+    private async Task<(bool Ok, string Mensaje)> AgregarPasajeroInternoAsync(string reservaId, string usuarioId, bool personal, int asiento,
+        Pasajero datosPasajero)
     {
-        var reserva = await ObtenerAsync(reservaId, usuarioId, personal);
+        var reserva = await ObtenerConExpiracionAsync(reservaId, usuarioId, personal);
         if (reserva == null) return (false, "Reserva no encontrada.");
         if (reserva.estado != "PENDIENTE") return (false, "Solo se agregan pasajeros a una reserva pendiente.");
         if (await CompraAsync(reservaId) != null) return (false, "La reserva ya tiene un proceso de pago iniciado; cree una reserva nueva.");
@@ -138,7 +186,7 @@ public class ReservasService(AerolineaMongoContext db)
         if (vuelos.Count == 0) return (false, "La reserva no tiene vuelos vigentes.");
         var validacion = await ValidarAsync(vuelos, asiento);
         if (validacion != null) return (false, validacion);
-        var (pasajero, error) = await ResolverPasajeroAsync(documento, nombres, apellidos, correo);
+        var (pasajero, error) = await ResolverPasajeroAsync(datosPasajero);
         if (pasajero == null) return (false, error!);
         var insertado = await InsertarAsignacionesAsync(reserva._id, pasajero._id, vuelos, asiento);
         return insertado == null ? (true, "Pasajero añadido a la reserva.") : (false, insertado);
@@ -150,12 +198,12 @@ public class ReservasService(AerolineaMongoContext db)
         if (!Asignacion.AsientoValido(asiento)) return "Seleccione un asiento entre 1 y 7.";
         foreach (var vuelo in vuelos)
         {
-            if (vuelo.aeronave == null || vuelo.estado is not ("PROGRAMADO" or "CONFIRMADO") || SalidaUtc(vuelo) <= DateTime.UtcNow)
+            if (!vuelo.HorarioValido || vuelo.aeronave == null || vuelo.estado is not ("PROGRAMADO" or "CONFIRMADO") || SalidaUtc(vuelo) <= DateTime.UtcNow)
                 return "El vuelo ya no admite reservas.";
             if (vuelo.Precio <= 0) return "El vuelo no tiene una tarifa válida. Solicite revisión administrativa.";
             if (SalidaUtc(vuelo).AddHours(-2) <= DateTime.UtcNow) return "Las reservas cierran dos horas antes de la salida.";
             var aeronave = await db.Aeronaves.Find(a => a._id == vuelo.aeronave.aeronaveId).FirstOrDefaultAsync();
-            if (aeronave == null || !aeronave.asientos.Any(a => a.numeroAsiento == asiento)) return "El asiento no existe en esta aeronave.";
+            if (aeronave == null || !aeronave.PuedeAsignarse() || !aeronave.asientos.Any(a => a.numeroAsiento == asiento)) return "El asiento no existe en esta aeronave.";
             var ocupadas = await db.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.Eq(a => a.vueloId, vuelo._id));
             if (ocupadas.Any(a => a.numeroAsiento == asiento)) return "El asiento ya no está disponible en " + vuelo.RutaTexto + ".";
         }
@@ -163,19 +211,19 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     // Busca el pasajero por documento o lo registra (pantalla 9)
-    private async Task<(Pasajero? Pasajero, string? Error)> ResolverPasajeroAsync(string documento, string nombres, string apellidos, string? correo)
+    private async Task<(Pasajero? Pasajero, string? Error)> ResolverPasajeroAsync(Pasajero datosPasajero)
     {
         var pasajero = new Pasajero
         {
             _id = ObjectId.GenerateNewId().ToString(), idSql = Identificador(),
             tipoDocumento = new TipoDocumento { codigo = "CEDULA", descripcion = "Documento de identidad" },
-            numeroDocumento = documento?.Trim() ?? "", nombres = nombres?.Trim() ?? "", apellidos = apellidos?.Trim() ?? "",
-            correo = string.IsNullOrWhiteSpace(correo) ? null : correo.Trim(), fechaRegistro = DateTime.UtcNow
+            numeroDocumento = datosPasajero.numeroDocumento?.Trim() ?? "",
+            nombres = datosPasajero.nombres?.Trim() ?? "",
+            apellidos = datosPasajero.apellidos?.Trim() ?? "",
+            correo = string.IsNullOrWhiteSpace(datosPasajero.correo) ? null : datosPasajero.correo.Trim(),
+            fechaRegistro = DateTime.UtcNow
         };
-        // La metadata MVC también se valida explícitamente para esta operación de servicio.
-        if (pasajero.numeroDocumento.Length is < 5 or > 20 || string.IsNullOrWhiteSpace(pasajero.nombres) || pasajero.nombres.Length > 80 ||
-            string.IsNullOrWhiteSpace(pasajero.apellidos) || pasajero.apellidos.Length > 80 ||
-            (pasajero.correo != null && !new EmailAddressAttribute().IsValid(pasajero.correo)))
+        if (!pasajero.DatosDeReservaValidos())
             return (null, "Revise documento (5–20 caracteres), nombres, apellidos y correo del pasajero.");
         var existente = await db.Pasajeros.Find(p => p.tipoDocumento.codigo == pasajero.tipoDocumento.codigo && p.numeroDocumento == pasajero.numeroDocumento).FirstOrDefaultAsync();
         if (existente != null)
@@ -220,23 +268,22 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     private async Task<(string? Id, string Mensaje)> CrearEnVuelosAsync(string usuarioId, List<Vuelo> vuelos, int asiento,
-        string documento, string nombres, string apellidos, string? correo)
+        Pasajero datosPasajero, string? actorId)
     {
         var validacion = await ValidarAsync(vuelos, asiento);
         if (validacion != null) return (null, validacion);
-        var (pasajero, error) = await ResolverPasajeroAsync(documento, nombres, apellidos, correo);
+        var (pasajero, error) = await ResolverPasajeroAsync(datosPasajero);
         if (pasajero == null) return (null, error!);
         var activas = await db.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, vuelos.Select(v => v._id)));
         if (activas.Any(a => a.pasajeroId == pasajero._id)) return (null, "El pasajero ya tiene un asiento activo en este vuelo.");
         // DP-07: retención de 24 horas o hasta dos horas antes de la primera salida
-        var limitePago = vuelos.Min(SalidaUtc).AddHours(-2);
-        var vencimiento = DateTime.UtcNow.AddHours(24);
-        if (limitePago < vencimiento) vencimiento = limitePago;
+        var creacion = DateTime.UtcNow;
+        var vencimiento = Reserva.Vencimiento(creacion, vuelos.Min(SalidaUtc));
         var reserva = new Reserva
         {
             _id = ObjectId.GenerateNewId().ToString(), idSql = Identificador(), usuarioId = usuarioId,
             codigoReserva = "RV-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
-            fechaCreacion = DateTime.UtcNow, fechaExpiracion = vencimiento, estado = "PENDIENTE"
+            fechaCreacion = creacion, fechaExpiracion = vencimiento, estado = "PENDIENTE"
         };
         try { await db.Reservas.InsertOneAsync(reserva); }
         catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
@@ -247,6 +294,7 @@ public class ReservasService(AerolineaMongoContext db)
             await db.Reservas.UpdateOneAsync(r => r._id == reserva._id, Builders<Reserva>.Update.Set(r => r.estado, "CANCELADA"));
             return (null, fallo);
         }
+        await RegistrarOperacionAsync(actorId ?? usuarioId, reserva._id, "RESERVAR", "APROBADO");
         return (reserva._id, "Reserva creada. Retención de hasta 24 horas o hasta dos horas antes de la salida, lo que ocurra primero.");
     }
 
@@ -258,9 +306,12 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     // Pantalla 11: pago simulado. El Counter puede pagar por un cliente existente (DP-13).
-    public async Task<string> PagarAsync(string id, string usuarioId, bool personal, string ultimosCuatro, string titular)
+    public Task<string> PagarAsync(string id, string usuarioId, bool personal, string ultimosCuatro, string titular) =>
+        EjecutarOperacionAsync(() => PagarInternoAsync(id, usuarioId, personal, ultimosCuatro, titular));
+
+    private async Task<string> PagarInternoAsync(string id, string usuarioId, bool personal, string ultimosCuatro, string titular)
     {
-        var reserva = await ObtenerAsync(id, usuarioId, personal);
+        var reserva = await ObtenerConExpiracionAsync(id, usuarioId, personal);
         if (reserva == null) return "Reserva no encontrada.";
         if (reserva.estado != "PENDIENTE") return "Solo se puede pagar una reserva pendiente y vigente.";
         if (ultimosCuatro == null || ultimosCuatro.Length != 4 || !ultimosCuatro.All(char.IsDigit) || string.IsNullOrWhiteSpace(titular) || titular.Length > 100)
@@ -278,7 +329,7 @@ public class ReservasService(AerolineaMongoContext db)
         if (compra == null || compra.estado != "PENDIENTE")
         {
             compra = new Compra { _id = ObjectId.GenerateNewId().ToString(), idSql = Identificador(), reservaId = id,
-                fechaCompra = DateTime.UtcNow, importe = asignaciones.Sum(a => a.importeTramo), estado = "PENDIENTE", claveIdempotencia = id };
+                fechaCompra = DateTime.UtcNow, importe = Compra.CalcularImporte(asignaciones), estado = "PENDIENTE", claveIdempotencia = id };
             try { await db.Compras.InsertOneAsync(compra); }
             catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
             { return "La compra se está procesando. Consulte la reserva antes de reintentar."; }
@@ -291,6 +342,7 @@ public class ReservasService(AerolineaMongoContext db)
         if (rechazado)
         {
             await db.Compras.UpdateOneAsync(c => c._id == compra._id && c.estado == "PENDIENTE", Builders<Compra>.Update.Push(c => c.pagos, pago));
+            await RegistrarOperacionAsync(usuarioId, id, "PAGAR", "RECHAZADO");
             return "Pago simulado rechazado: los dígitos ficticios terminan en 0000. Puede reintentar.";
         }
         // La factura secuencial puede chocar con otra emitida al mismo tiempo: el índice único lo detecta y se reintenta.
@@ -308,6 +360,7 @@ public class ReservasService(AerolineaMongoContext db)
                 if (resultado.ModifiedCount == 0) return "La compra ya fue procesada. Consulte su comprobante.";
                 await db.Reservas.UpdateOneAsync(r => r._id == id && r.estado == "PENDIENTE", Builders<Reserva>.Update.Set(r => r.estado, "CONFIRMADA"));
                 await db.Asignaciones.UpdateManyAsync(a => a.reservaId == id && a.estado == "PENDIENTE", Builders<Asignacion>.Update.Set(a => a.estado, "CONFIRMADA"));
+                await RegistrarOperacionAsync(usuarioId, id, "PAGAR", "APROBADO");
                 return "Compra confirmada y pago simulado aprobado. Ya puede consultar su comprobante académico.";
             }
             catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey) { }
@@ -316,45 +369,54 @@ public class ReservasService(AerolineaMongoContext db)
     }
 
     // Pantalla 14 y DP-08: cancelación de la reserva completa (incluye todos los tramos del itinerario)
-    public async Task<string> CancelarAsync(string id, string usuarioId, bool personal, bool counter, bool administrador)
+    public Task<string> CancelarAsync(string id, string usuarioId, bool personal, bool counter, bool administrador) =>
+        EjecutarOperacionAsync(() => CancelarInternoAsync(id, usuarioId, personal, counter, administrador));
+
+    private async Task<string> CancelarInternoAsync(string id, string usuarioId, bool personal, bool counter, bool administrador)
     {
-        var reserva = await ObtenerAsync(id, usuarioId, personal);
+        var reserva = await ObtenerConExpiracionAsync(id, usuarioId, personal);
         if (reserva == null || !Reserva.TransicionPermitida(reserva.estado, "CANCELADA")) return "La reserva no admite cancelación.";
         var asignaciones = (await AsignacionesAsync(id)).Where(a => a.estado != "CANCELADA").ToList();
         if (asignaciones.Any(a => a.TieneCheckIn)) return "No se puede cancelar una reserva con check-in completado.";
         var compra = await CompraAsync(id);
         var pagada = compra?.EstaPagada == true;
         if (counter && !administrador && pagada) return "El Counter solamente puede cancelar reservas pendientes de pago.";
-        var vueloCancelado = false;
-        foreach (var asignacion in asignaciones)
-        {
-            var vuelo = await db.Vuelos.Find(v => v._id == asignacion.vueloId).FirstOrDefaultAsync();
-            if (vuelo == null) return "No se encontró el vuelo de la reserva. Solicite asistencia administrativa.";
-            if (vuelo.estado == "CANCELADO") { vueloCancelado = true; continue; }
-            if (SalidaUtc(vuelo) <= DateTime.UtcNow) return "No se puede cancelar después de la salida del vuelo.";
-            if (pagada && SalidaUtc(vuelo) - DateTime.UtcNow < TimeSpan.FromHours(24))
-                return "Una reserva pagada solo admite cancelación hasta 24 horas antes de la salida.";
-        }
+        var vuelos = await db.Vuelos.Find(Builders<Vuelo>.Filter.In(v => v._id, asignaciones.Select(a => a.vueloId))).ToListAsync();
+        if (vuelos.Count != asignaciones.Select(a => a.vueloId).Distinct().Count() || vuelos.Any(v => !v.HorarioValido))
+            return "No se encontró un vuelo válido para la reserva. Solicite asistencia administrativa.";
+
+        var vueloCancelado = vuelos.Any(v => v.estado == "CANCELADO");
         if (pagada && vueloCancelado && !administrador) return "Solicite al Administrador el reembolso simulado del 100 % por vuelo cancelado.";
-        await db.Reservas.UpdateOneAsync(r => r._id == id, Builders<Reserva>.Update.Set(r => r.estado, "CANCELADA"));
+        if (!vueloCancelado && vuelos.Any(v => SalidaUtc(v) <= DateTime.UtcNow))
+            return "No se puede cancelar después de la salida del vuelo.";
+        if (pagada && !vueloCancelado && vuelos.Any(v => SalidaUtc(v) - DateTime.UtcNow < TimeSpan.FromHours(24)))
+            return "Una reserva pagada solo admite cancelación hasta 24 horas antes de la salida.";
+
+        var cambio = await db.Reservas.UpdateOneAsync(r => r._id == id && r.estado == reserva.estado,
+            Builders<Reserva>.Update.Set(r => r.estado, "CANCELADA"));
+        if (cambio.ModifiedCount == 0) return "La reserva cambió de estado. Consulte su detalle.";
         await db.Asignaciones.UpdateManyAsync(a => a.reservaId == id, Builders<Asignacion>.Update.Set(a => a.estado, "CANCELADA"));
         if (compra != null)
         {
             compra.estado = "ANULADA";
-            compra.importeReembolso = pagada ? decimal.Round(compra.importe * (vueloCancelado ? 1m : .8m), 2) : 0m;
+            compra.importeReembolso = pagada ? Compra.CalcularReembolso(compra.importe, vueloCancelado) : 0m;
             foreach (var pago in compra.pagos.Where(p => p.estado == "APROBADO")) pago.estado = "REVERSADO";
             foreach (var comprobante in compra.comprobantes) comprobante.estado = "ANULADO";
             if (pagada) compra.comprobantes.Add(new ComprobanteCompra { idSql = Identificador(), tipo = "NOTA_CREDITO",
                 numero = "NC-" + compra._id.ToUpperInvariant(), fechaEmision = DateTime.UtcNow, estado = "EMITIDO" });
             await db.Compras.ReplaceOneAsync(c => c._id == compra._id, compra);
         }
+        await RegistrarOperacionAsync(usuarioId, id, "CANCELAR", "APROBADO");
         return pagada ? $"Reserva cancelada y asientos liberados. Reembolso exclusivamente simulado: USD {compra!.importeReembolso!.Value.ToString("N2", CultureInfo.InvariantCulture)}." : "Reserva pendiente cancelada sin costo y asientos liberados.";
     }
 
     // Pantalla 15 y DP-12: check-in entre 24 h y 1 h antes de cada tramo, con pago aprobado
-    public async Task<string> CheckInAsync(string id, string usuarioId, bool personal)
+    public Task<string> CheckInAsync(string id, string usuarioId, bool personal) =>
+        EjecutarOperacionAsync(() => CheckInInternoAsync(id, usuarioId, personal));
+
+    private async Task<string> CheckInInternoAsync(string id, string usuarioId, bool personal)
     {
-        var reserva = await ObtenerAsync(id, usuarioId, personal);
+        var reserva = await ObtenerConExpiracionAsync(id, usuarioId, personal);
         var compra = reserva == null ? null : await CompraAsync(id);
         if (reserva?.estado != "CONFIRMADA" || compra?.EstaPagada != true) return "El check-in requiere reserva confirmada y pago aprobado.";
         var asignaciones = (await AsignacionesAsync(id)).Where(a => a.estado == "CONFIRMADA" && !a.TieneCheckIn).ToList();
@@ -364,26 +426,37 @@ public class ReservasService(AerolineaMongoContext db)
         {
             var vuelo = await db.Vuelos.Find(v => v._id == asignacion.vueloId).FirstOrDefaultAsync();
             if (vuelo == null || vuelo.estado is not ("PROGRAMADO" or "CONFIRMADO")) continue;
-            var faltan = SalidaUtc(vuelo) - DateTime.UtcNow;
-            if (faltan <= TimeSpan.FromHours(24) && faltan >= TimeSpan.FromHours(1)) habilitadas.Add(asignacion._id);
+            if (vuelo.CheckInHabilitado(DateTime.UtcNow)) habilitadas.Add(asignacion._id);
         }
         if (habilitadas.Count == 0) return "El check-in está disponible entre 24 horas y 1 hora antes de la salida de cada tramo (hora de Ecuador).";
-        await db.Asignaciones.UpdateManyAsync(Builders<Asignacion>.Filter.In(a => a._id, habilitadas),
-            Builders<Asignacion>.Update.Set(a => a.checkIn, new CheckInAsignacion { idSql = Identificador(), fechaRegistro = DateTime.UtcNow, estado = "COMPLETADO" }));
-        return habilitadas.Count == asignaciones.Count
+        var filtro = Builders<Asignacion>.Filter.In(a => a._id, habilitadas) &
+            Builders<Asignacion>.Filter.Eq(a => a.estado, "CONFIRMADA") &
+            Builders<Asignacion>.Filter.Ne(a => a.checkIn!.estado, "COMPLETADO");
+        var resultado = await db.Asignaciones.UpdateManyAsync(filtro, Builders<Asignacion>.Update.Set(a => a.checkIn,
+            new CheckInAsignacion { idSql = Identificador(), fechaRegistro = DateTime.UtcNow, estado = "COMPLETADO" }));
+        if (resultado.ModifiedCount == 0) return "El check-in ya fue procesado o la asignación dejó de estar confirmada.";
+        await RegistrarOperacionAsync(usuarioId, id, "CHECK_IN", "APROBADO");
+        return resultado.ModifiedCount == asignaciones.Count
             ? "Check-in completado. Presente su documento y el comprobante académico."
             : "Check-in completado para los tramos dentro de la ventana. Los demás tramos se habilitan 24 horas antes de su salida.";
     }
 
     // DP-12: el Counter anula un check-in registrado por error, antes de la salida
-    public async Task<string> AnularCheckInAsync(string reservaId, string asignacionId)
+    public Task<string> AnularCheckInAsync(string reservaId, string asignacionId, string? actorId = null) =>
+        EjecutarOperacionAsync(() => AnularCheckInInternoAsync(reservaId, asignacionId, actorId));
+
+    private async Task<string> AnularCheckInInternoAsync(string reservaId, string asignacionId, string? actorId)
     {
         if (!IdValido(reservaId) || !IdValido(asignacionId)) return "Asignación no encontrada.";
         var asignacion = await db.Asignaciones.Find(a => a._id == asignacionId && a.reservaId == reservaId).FirstOrDefaultAsync();
         if (asignacion == null || !asignacion.TieneCheckIn) return "La asignación no tiene un check-in completado.";
         var vuelo = await db.Vuelos.Find(v => v._id == asignacion.vueloId).FirstOrDefaultAsync();
         if (vuelo == null || SalidaUtc(vuelo) <= DateTime.UtcNow) return "No se anula un check-in después de la salida del vuelo.";
-        await db.Asignaciones.UpdateOneAsync(a => a._id == asignacionId, Builders<Asignacion>.Update.Set(a => a.checkIn!.estado, "ANULADO"));
+        var anulacion = await db.Asignaciones.UpdateOneAsync(
+            a => a._id == asignacionId && a.checkIn != null && a.checkIn.estado == "COMPLETADO",
+            Builders<Asignacion>.Update.Set(a => a.checkIn!.estado, "ANULADO"));
+        if (anulacion.ModifiedCount == 0) return "El check-in ya fue anulado.";
+        if (actorId != null) await RegistrarOperacionAsync(actorId, reservaId, "ANULAR_CHECK_IN", "APROBADO");
         return "Check-in anulado. El pasajero puede volver a registrarlo dentro de la ventana permitida.";
     }
 }

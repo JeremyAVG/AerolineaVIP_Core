@@ -40,7 +40,10 @@ namespace AerolineaVIP_Core.Services
             var vuelos = await _context.Vuelos.Find(filtro).SortBy(v => v.fechaOperacion).ToListAsync();
             var asignaciones = await _context.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, vuelos.Select(v => v._id)));
             Vuelo.CalcularOcupacion(vuelos, asignaciones);
-            return vuelos.Where(v => v.AsientosDisponibles >= pasajeros || string.IsNullOrWhiteSpace(origen) && string.IsNullOrWhiteSpace(destino) && !fecha.HasValue).ToList();
+            if (string.IsNullOrWhiteSpace(origen) && string.IsNullOrWhiteSpace(destino) && !fecha.HasValue) return vuelos;
+            var aeronaves = await AeronavesDisponiblesAsync(vuelos);
+            return vuelos.Where(v => v.AdmiteReserva && !v.EsTramoDominical &&
+                v.AsientosDisponibles >= pasajeros && aeronaves.Contains(v.aeronave!.aeronaveId)).ToList();
         }
 
         // Pantalla 6 y DP-09: itinerarios activos con escalas (domingo) que coinciden con la búsqueda.
@@ -53,16 +56,26 @@ namespace AerolineaVIP_Core.Services
             var porId = (await _context.Vuelos.Find(Builders<Vuelo>.Filter.In(v => v._id, ids)).ToListAsync()).ToDictionary(v => v._id);
             var asignaciones = await _context.ObtenerAsignacionesQueOcupanAsync(Builders<Asignacion>.Filter.In(a => a.vueloId, ids));
             Vuelo.CalcularOcupacion(porId.Values, asignaciones);
+            var aeronaves = await AeronavesDisponiblesAsync(porId.Values);
             foreach (var itinerario in itinerarios)
             {
                 var vuelos = itinerario.TramosOrdenados().Where(t => porId.ContainsKey(t.vueloId)).Select(t => porId[t.vueloId]).ToList();
-                if (vuelos.Count == 0 || vuelos.Count != itinerario.tramos.Count || vuelos.Any(v => !v.AdmiteReserva)) continue;
+                if (vuelos.Count == 0 || vuelos.Count != itinerario.tramos.Count || !itinerario.TieneContinuidad(porId) ||
+                    vuelos.Any(v => !v.AdmiteReserva || !aeronaves.Contains(v.aeronave!.aeronaveId))) continue;
+                if (vuelos.Any(v => v.EsTramoDominical) && !Itinerario.ConexionGalapagosValida(vuelos, AdministracionService.MinutosConexion)) continue;
                 if (!string.IsNullOrWhiteSpace(origen) && vuelos[0].ruta.origen.codigoIATA != origen.Trim().ToUpperInvariant()) continue;
-                if (!string.IsNullOrWhiteSpace(destino) && !vuelos.Any(v => v.ruta.destino.codigoIATA == destino.Trim().ToUpperInvariant())) continue;
+                if (!string.IsNullOrWhiteSpace(destino) && vuelos[^1].ruta.destino.codigoIATA != destino.Trim().ToUpperInvariant()) continue;
                 if (fecha.HasValue && vuelos[0].fechaOperacion.Date != fecha.Value.Date) continue;
                 resultado.Add((itinerario, vuelos, vuelos.Min(v => v.AsientosDisponibles ?? 0)));
             }
             return resultado.OrderBy(r => r.Item2[0].SalidaUtc).ToList();
+        }
+
+        private async Task<HashSet<string>> AeronavesDisponiblesAsync(IEnumerable<Vuelo> vuelos)
+        {
+            var ids = vuelos.Where(v => v.aeronave != null).Select(v => v.aeronave!.aeronaveId).Distinct();
+            var aeronaves = await _context.Aeronaves.Find(Builders<Aeronave>.Filter.In(a => a._id, ids)).ToListAsync();
+            return aeronaves.Where(a => a.PuedeAsignarse()).Select(a => a._id).ToHashSet();
         }
 
         public async Task<Vuelo?> ObtenerDetalleAsync(string? id)
@@ -87,6 +100,7 @@ namespace AerolineaVIP_Core.Services
                 aeronave = await _context.Aeronaves.Find(a => a._id == vuelo.aeronave.aeronaveId).FirstOrDefaultAsync();
             }
 
+            vuelo.AeronaveFueraDeServicio = aeronave?.PuedeAsignarse() != true;
             vuelo.CalcularAsientos(aeronave, asignaciones);
             return vuelo;
         }

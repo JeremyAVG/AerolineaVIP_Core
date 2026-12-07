@@ -105,6 +105,15 @@ public class AdministracionService(AerolineaMongoContext db)
 
     public async Task GuardarVueloAsync(Vuelo dato, string rutaId, string aeronaveId, int frecuenciaId, bool nuevo)
     {
+        if (!nuevo && dato.estado == "CANCELADO")
+        {
+            var vuelo = await VueloAsync(dato._id) ?? throw new InvalidOperationException("Vuelo inexistente.");
+            if (vuelo.estado == "COMPLETADO") throw new InvalidOperationException("Un vuelo completado no puede cancelarse.");
+            await db.Vuelos.UpdateOneAsync(v => v._id == vuelo._id && v.estado == vuelo.estado,
+                Builders<Vuelo>.Update.Set(v => v.estado, "CANCELADO"));
+            return;
+        }
+
         var ruta = await RutaAsync(rutaId);
         var avion = await AeronaveAsync(aeronaveId);
         if (ruta == null || !ruta.activa || !ruta.OperaEnFecha(dato.fechaOperacion)) throw new InvalidOperationException("La ruta no opera en la fecha seleccionada.");
@@ -124,13 +133,25 @@ public class AdministracionService(AerolineaMongoContext db)
         dato.ruta = new RutaVuelo { rutaId = ruta._id, origen = ruta.origen, destino = ruta.destino, tarifaReferencial = ruta.tarifaReferencial };
         dato.frecuencia = new FrecuenciaVuelo { idSql = frecuencia.idSql, diaSemana = frecuencia.diaSemana, horaSalida = frecuencia.horaSalida, horaLlegada = frecuencia.horaLlegada };
         dato.aeronave = new AeronaveVuelo { aeronaveId = avion._id, matricula = avion.matricula, fabricante = avion.modelo.fabricante, modelo = avion.modelo.nombre, capacidadAsientos = avion.modelo.capacidadAsientos };
-        var otros = await db.Vuelos.Find(v => v._id != dato._id && v.fechaOperacion == dato.fechaOperacion && v.aeronave != null && v.aeronave.aeronaveId == avion._id && v.estado != "CANCELADO").ToListAsync();
-        var salida = TimeOnly.Parse(frecuencia.horaSalida); var llegada = TimeOnly.Parse(frecuencia.horaLlegada);
-        if (llegada <= salida) throw new InvalidOperationException("La hora de llegada debe ser posterior a la salida.");
-        // DP-03: al menos 60 minutos de preparación entre la llegada de un vuelo y la siguiente salida de la misma aeronave
-        var preparacion = TimeSpan.FromMinutes(MinutosPreparacion);
-        if (otros.Any(v => salida.ToTimeSpan() < TimeOnly.Parse(v.frecuencia.horaLlegada).ToTimeSpan() + preparacion && llegada.ToTimeSpan() + preparacion > TimeOnly.Parse(v.frecuencia.horaSalida).ToTimeSpan()))
-            throw new InvalidOperationException($"La aeronave tiene otro vuelo superpuesto o sin los {MinutosPreparacion} minutos de preparación entre operaciones.");
+        if (!dato.HorarioValido) throw new InvalidOperationException("La hora de llegada debe ser posterior a la salida.");
+        if (dato.estado is "PROGRAMADO" or "CONFIRMADO")
+        {
+            var programados = await db.Vuelos.Find(v => v._id != dato._id && v.aeronave != null &&
+                v.aeronave.aeronaveId == avion._id && v.estado != "CANCELADO").ToListAsync();
+            var operaciones = programados.Where(v => v.HorarioValido).OrderBy(v => v.SalidaUtc).ToList();
+            var anterior = operaciones.LastOrDefault(v => v.SalidaUtc <= dato.SalidaUtc);
+            var siguiente = operaciones.FirstOrDefault(v => v.SalidaUtc > dato.SalidaUtc);
+            if ((anterior != null && anterior.LlegadaUtc.AddMinutes(MinutosPreparacion) > dato.SalidaUtc) ||
+                (siguiente != null && dato.LlegadaUtc.AddMinutes(MinutosPreparacion) > siguiente.SalidaUtc))
+            {
+                throw new InvalidOperationException($"La aeronave necesita {MinutosPreparacion} minutos de preparación entre vuelos.");
+            }
+            if ((anterior != null && anterior.ruta.destino.aeropuertoId != dato.ruta.origen.aeropuertoId) ||
+                (siguiente != null && dato.ruta.destino.aeropuertoId != siguiente.ruta.origen.aeropuertoId))
+            {
+                throw new InvalidOperationException("La salida debe coincidir con el aeropuerto donde quedó la aeronave y su llegada con el origen de la siguiente operación.");
+            }
+        }
         await GuardarAsync(db.Vuelos, dato, dato._id, nuevo);
     }
 
@@ -206,6 +227,11 @@ public class AdministracionService(AerolineaMongoContext db)
         for (var i = 0; i < dato.tramos.Count; i++) dato.tramos[i].orden = i + 1;
         var porId = vuelos.ToDictionary(v => v._id);
         if (!dato.TieneContinuidad(porId)) throw new InvalidOperationException("El destino de cada tramo debe coincidir con el origen del siguiente.");
+        var ordenados = dato.TramosOrdenados().Select(t => porId[t.vueloId]).ToList();
+        if (ordenados.Any(v => !v.HorarioValido))
+            throw new InvalidOperationException("Todos los vuelos deben tener horarios válidos.");
+        if (ordenados.Any(v => v.EsTramoDominical) && !Itinerario.ConexionGalapagosValida(ordenados, MinutosConexion))
+            throw new InvalidOperationException("El itinerario dominical debe unir Quito y Galápagos con escala en Guayaquil, el mismo día y con la misma aeronave.");
         for (var i = 1; i < dato.tramos.Count; i++)
         {
             var anterior = porId[dato.tramos[i - 1].vueloId]; var siguiente = porId[dato.tramos[i].vueloId];

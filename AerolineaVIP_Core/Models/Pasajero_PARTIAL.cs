@@ -6,7 +6,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(PasajeroMetadata))]
+    [ModelMetadataType(typeof(Pasajero.Metadata))]
     public partial class Pasajero
     {
         [BsonIgnore, ValidateNever]
@@ -68,39 +68,52 @@ namespace AerolineaVIP_Core.Models
                 .OrderBy(v => v.Fecha)
                 .ToList();
         }
-    }
 
-    public class PasajeroMetadata
-    {
-        [Required(ErrorMessage = "El número de documento es obligatorio.")]
-        [StringLength(20, MinimumLength = 5, ErrorMessage = "El documento debe tener entre 5 y 20 caracteres.")]
-        [Display(Name = "Número de documento")]
-        public string numeroDocumento { get; set; } = default!;
+        public bool DatosDeReservaValidos()
+        {
+            var datos = new Metadata
+            {
+                numeroDocumento = numeroDocumento,
+                nombres = nombres,
+                apellidos = apellidos,
+                correo = correo
+            };
+            return Validator.TryValidateObject(datos, new ValidationContext(datos), null, true);
+        }
 
-        [Required(ErrorMessage = "Los nombres son obligatorios.")]
-        [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
-        [Display(Name = "Nombres")]
-        public string nombres { get; set; } = default!;
+        public class Metadata
+        {
+            [Required(ErrorMessage = "El número de documento es obligatorio.")]
+            [StringLength(20, MinimumLength = 5, ErrorMessage = "El documento debe tener entre 5 y 20 caracteres.")]
+            [Display(Name = "Número de documento")]
+            public string numeroDocumento { get; set; } = default!;
 
-        [Required(ErrorMessage = "Los apellidos son obligatorios.")]
-        [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
-        [Display(Name = "Apellidos")]
-        public string apellidos { get; set; } = default!;
+            [Required(ErrorMessage = "Los nombres son obligatorios.")]
+            [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
+            [Display(Name = "Nombres")]
+            public string nombres { get; set; } = default!;
 
-        [DataType(DataType.Date)]
-        [Display(Name = "Fecha de nacimiento")]
-        public DateTime? fechaNacimiento { get; set; }
+            [Required(ErrorMessage = "Los apellidos son obligatorios.")]
+            [StringLength(80, ErrorMessage = "Máximo 80 caracteres.")]
+            [Display(Name = "Apellidos")]
+            public string apellidos { get; set; } = default!;
 
-        [EmailAddress(ErrorMessage = "Ingrese un correo válido.")]
-        [Display(Name = "Correo")]
-        public string? correo { get; set; }
+            [DataType(DataType.Date)]
+            [Display(Name = "Fecha de nacimiento")]
+            public DateTime? fechaNacimiento { get; set; }
 
-        [Phone(ErrorMessage = "Ingrese un teléfono válido.")]
-        [Display(Name = "Teléfono")]
-        public string? telefono { get; set; }
+            [StringLength(200, ErrorMessage = "El correo admite hasta 200 caracteres.")]
+            [EmailAddress(ErrorMessage = "Ingrese un correo válido.")]
+            [Display(Name = "Correo")]
+            public string? correo { get; set; }
 
-        [Display(Name = "Fecha de registro")]
-        public DateTime fechaRegistro { get; set; }
+            [Phone(ErrorMessage = "Ingrese un teléfono válido.")]
+            [Display(Name = "Teléfono")]
+            public string? telefono { get; set; }
+
+            [Display(Name = "Fecha de registro")]
+            public DateTime fechaRegistro { get; set; }
+        }
     }
 
     public class ViajePasajero

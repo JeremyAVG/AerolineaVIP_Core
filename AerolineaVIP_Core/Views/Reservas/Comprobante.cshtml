@@ -31,6 +31,18 @@
         <tr><td>@p?.nombres @p?.apellidos</td><td>@p?.numeroDocumento</td><td>@v?.RutaTexto</td><td>@v?.FechaTexto @v?.HorarioTexto</td><td>@a.AsientoTexto</td><td class="text-end">@a.ImporteTexto</td></tr>
     }
     </tbody></table>
+    @if (asignaciones.Any(a => a.TieneCheckIn))
+    {
+        <h3 class="h6">Comprobantes de check-in</h3>
+        <ul>
+        @foreach (var asignacion in asignaciones.Where(a => a.TieneCheckIn))
+        {
+            var vuelo = vuelos.GetValueOrDefault(asignacion.vueloId);
+            var pasajero = pasajeros.GetValueOrDefault(asignacion.pasajeroId);
+            <li><strong>CHK-@asignacion._id</strong> · @pasajero?.NombreCompleto · @vuelo?.RutaTexto · Asiento @asignacion.AsientoTexto · @asignacion.checkIn!.fechaRegistro.ToString("dd/MM/yyyy HH:mm") UTC</li>
+        }
+        </ul>
+    }
     <p class="text-end mb-1"><strong>Total: @Model.ImporteTexto @Model.moneda</strong> (sin impuestos)</p>
     @if (Model.importeReembolso > 0) { <p class="text-end">Reembolso simulado: USD @Model.importeReembolso.Value.ToString("N2")</p> }
     @foreach (var pago in Model.pagos.Where(x => x.estado != "RECHAZADO")) { <p class="small mb-1">Pago simulado @pago.estado · @pago.marcaTarjeta **** @pago.ultimosCuatroDigitos · Operación @pago.codigoOperacion</p> }
