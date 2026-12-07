@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using AerolineaVIP_Core.Data;
 using AerolineaVIP_Core.Models;
 using AerolineaVIP_Core.Services;
 using Microsoft.AspNetCore.DataProtection;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
@@ -37,18 +38,41 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
             sql = aislada.ConnectionString;
         }
 
-        return new WebApplicationFactory<CuentaService>().WithWebHostBuilder(host =>
+        // Program lee la conexión antes de construir el host. Aplicar la configuración antes de iniciarlo.
+        var configuracion = new Dictionary<string, string>
+        {
+            ["DOTNET_ENVIRONMENT"] = "Testing",
+            ["ASPNETCORE_ENVIRONMENT"] = "Testing",
+            ["ConnectionStrings__DefaultConnection"] = sql,
+            ["MongoDb__ConnectionString"] = mongo.Conexion,
+            ["MongoDb__DatabaseName"] = mongo.Nombre
+        };
+        var anterior = configuracion.Keys.ToDictionary(clave => clave, clave => Environment.GetEnvironmentVariable(clave));
+        var aplicacion = new WebApplicationFactory<CuentaService>().WithWebHostBuilder(host =>
         {
             host.UseEnvironment("Testing");
             host.ConfigureLogging(o => o.ClearProviders());
-            host.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:DefaultConnection"] = sql,
-                ["MongoDb:ConnectionString"] = mongo.Conexion,
-                ["MongoDb:DatabaseName"] = mongo.Nombre
-            }));
             host.ConfigureServices(s => s.AddDataProtection().UseEphemeralDataProtectionProvider());
         });
+
+        try
+        {
+            foreach (var (clave, valor) in configuracion) Environment.SetEnvironmentVariable(clave, valor);
+            using var alcance = aplicacion.Services.CreateScope();
+            var identidad = alcance.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            Assert.Equal(new SqlConnectionStringBuilder(sql).InitialCatalog, identidad.Database.GetDbConnection().Database);
+            Assert.Equal(mongo.Nombre, alcance.ServiceProvider.GetRequiredService<AerolineaMongoContext>().Database.DatabaseNamespace.DatabaseName);
+            return aplicacion;
+        }
+        catch
+        {
+            aplicacion.Dispose();
+            throw;
+        }
+        finally
+        {
+            foreach (var (clave, valor) in anterior) Environment.SetEnvironmentVariable(clave, valor);
+        }
     }
 
     private static HttpClient Cliente(WebApplicationFactory<CuentaService> app) =>

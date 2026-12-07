@@ -1,0 +1,26 @@
+{
+  "23": {
+    "estado": "APROBADO",
+    "duracion": "00:00:01.0461934"
+  },
+  "1": {
+    "estado": "APROBADO",
+    "duracion": "00:00:00.7143604"
+  },
+  "27": {
+    "estado": "APROBADO",
+    "duracion": "00:00:10.2753999"
+  },
+  "4": {
+    "estado": "APROBADO",
+    "duracion": "00:00:00.9021410"
+  },
+  "3": {
+    "estado": "APROBADO",
+    "duracion": "00:00:00.7262439"
+  },
+  "2": {
+    "estado": "APROBADO",
+    "duracion": "00:00:02.2489079"
+  }
+}

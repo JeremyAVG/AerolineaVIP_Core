@@ -73,7 +73,7 @@ La prueba utiliza MongoDB local o la conexión de AEROLINEAVIP_MONGO_PRUEBAS. Pa
 
 ## Continuación de la verificación de Fase 5
 
-Se mantuvo congelado el árbol de aplicación **b74f31d63ef5ca99f55737067d2af7f740871a03** del commit **cf4d66d**. Las 42 entradas de la ejecución original y sus evidencias se conservaron. La nueva compilación eliminó las 28 advertencias xUnit1051 mediante tokens de cancelación solo en el código de pruebas. Se obtuvo **0 advertencias y 0 errores**.
+Se mantuvo congelado el árbol de aplicación **b74f31d63ef5ca99f55737067d2af7f740871a03** del commit **cf4d66d**. Las 42 entradas de la ejecución original y sus evidencias se conservaron. La nueva compilación eliminó las 28 advertencias xUnit1051 mediante tokens de cancelación solo en el código de pruebas. Se obtuvo **0 advertencias y 0 errores**. Las pruebas web aplican la configuración antes de iniciar el host y verifican las dos bases seleccionadas. El subconjunto CP-029 y CP-030 volvió a aprobar su alcance público con el aislamiento reforzado.
 
 ### Verificaciones complementarias
 
@@ -95,21 +95,21 @@ La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y
 - El perfil restringido carecía de un certificado ASP.NET Core válido. Kestrel redirigió HTTP con **307** y, aun cargando el certificado local de diagnóstico, SChannel falló con **0x8009030E** al obtener credenciales TLS. Este fallo de servidor HTTPS es independiente del inicio de sesión integrado de SQL Server. La URI OAuth esperada es **https://localhost:7207/signin-google**. El ejemplo de clase usa Microsoft y el proyecto usa Google con secretos locales. Un login externo real sigue pendiente sin credenciales autorizadas y ejecución comprobada.
 - El instructivo exige **14 colecciones**, aunque el diagrama del enunciado en §11.1.2 enumera **13**: aeronaves, vuelos, rutas, aeropuertos, itinerarios, tramos, reservas, pasajeros, compras, pagos, checkIn, comprobantes y auditoría. El script inicial del grupo y el ejemplo de exposición materializan **11**, las mismas de la base original: aeronaves, vuelos, rutas, aeropuertos, itinerarios, reservas, pasajeros, compras, asignaciones, catalogos y datosEmisor. El código mapea esas 11 y **auditoria**, comprobada en una base aislada, para un total de 12 colecciones mapeadas. Tramos se guarda en **itinerarios.tramos**, pagos y comprobantes en **compras.pagos** y **compras.comprobantes**, y check-in en **asignaciones.checkIn**. Las cuatro entidades separadas del diagrama permanecen embebidas. El nombre requerido para una colección 14 y cualquier migración requieren aclaración y autorización docente.
 - CP-031 / RNF-013 pide recuperar una copia controlada y comprobar datos. El caso no especifica dos motores. La muestra BSON restaurada cumple ese escenario de MongoDB. El plan de respaldo de ambos motores del §14.2, los objetivos RPO/RTO de DP-14 y el cumplimiento regulatorio de DP-15 pertenecen a despliegue o fuera del alcance de este parcial. No se comprobó una restauración SQL completa.
-- El filtro de Identity quedó preparado para la sesión Windows que tiene acceso efectivo a la base. Al cerrar este informe no había un TRX nuevo verificado.
+- Filtro de Identity ejecutado sobre SQL aislado desde el perfil Windows del usuario. Obtuvo **6 aprobadas y 0 fallidas**. [Resultados por caso del filtro](Evidencias/resultado-Identity.json).
 - El diseño adaptable de las pantallas autenticadas y los recorridos completos por rol siguen pendientes de evidencia en navegador.
 
 ### Estado actualizado de los casos académicos
 
-**32 casos:** 25 APROBADOS, 0 FALLIDOS y 7 PENDIENTES. La prueba complementaria RG-20 se informa aparte.
+**32 casos:** 31 APROBADOS, 0 FALLIDOS y 1 PENDIENTES. La prueba complementaria RG-20 se informa aparte.
 
-**19 críticos:** 14 APROBADOS, 0 FALLIDOS y 5 PENDIENTES.
+**19 críticos:** 19 APROBADOS, 0 FALLIDOS y 0 PENDIENTES.
 
 | Caso | Escenario | Estado actual | Evidencia |
 | --- | --- | --- | --- |
-| CP-001 | Registro válido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
-| CP-002 | Inicio de sesión válido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
-| CP-003 | Credenciales incorrectas | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
-| CP-004 | Acceso administrativo indebido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-001 | Registro válido | APROBADO | [Filtro de Identity](Evidencias/resultado-Identity.json) |
+| CP-002 | Inicio de sesión válido | APROBADO | [Filtro de Identity](Evidencias/resultado-Identity.json) |
+| CP-003 | Credenciales incorrectas | APROBADO | [Filtro de Identity](Evidencias/resultado-Identity.json) |
+| CP-004 | Acceso administrativo indebido | APROBADO | [Filtro de Identity](Evidencias/resultado-Identity.json) |
 | CP-006 | Día de operación no válido | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
 | CP-008 | Viaje a Galápagos con escala | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
 | CP-009 | Límite de siete asientos | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
@@ -122,6 +122,6 @@ La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y
 | CP-018 | Pago rechazado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
 | CP-021 | Check-in no autorizado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
 | CP-026 | Integridad referencial | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
-| CP-027 | Validación en servidor | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-027 | Validación en servidor | APROBADO | [Filtro de Identity](Evidencias/resultado-Identity.json) |
 | CP-028 | Solicitud repetida | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
 | CP-031 | Restauración de respaldo | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
