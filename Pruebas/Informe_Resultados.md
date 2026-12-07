@@ -66,7 +66,62 @@ Con .NET SDK 9 y MongoDB, ejecute desde la carpeta de la solución:
 ```powershell
 dotnet restore AerolineaVIP_Core.slnx
 dotnet build AerolineaVIP_Core.slnx -c Release --no-restore
-dotnet test AerolineaVIP_Core.slnx -c Release --no-build --results-directory TestResults --logger "trx;LogFileName=Fase5.trx" --logger "html;LogFileName=Fase5.html"
+dotnet test AerolineaVIP_Core.slnx -c Release --no-build --filter "FullyQualifiedName!~VerificacionesComplementarias" --results-directory TestResults --logger "trx;LogFileName=Fase5.trx" --logger "html;LogFileName=Fase5.html"
 ```
 
 La prueba utiliza MongoDB local o la conexión de AEROLINEAVIP_MONGO_PRUEBAS. Para habilitar los seis casos de Identity, configure AEROLINEAVIP_SQL_PRUEBAS con una conexión local válida cuyo nombre de base comience por AerolineaVIP_Pruebas_. La aplicación ejecutará las migraciones y las pruebas crearán cuentas ficticias con claves efímeras. En Visual Studio, abra **Prueba → Explorador de pruebas**, seleccione **Ejecutar todas** y capture el resumen junto con los casos críticos omitidos o rechazados.
+
+## Continuación de la verificación de Fase 5
+
+Se mantuvo congelado el árbol de aplicación **b74f31d63ef5ca99f55737067d2af7f740871a03** del commit **cf4d66d**. Las 42 entradas de la ejecución original y sus evidencias se conservaron. La nueva compilación eliminó las 28 advertencias xUnit1051 mediante tokens de cancelación solo en el código de pruebas. Se obtuvo **0 advertencias y 0 errores**.
+
+### Verificaciones complementarias
+
+VSTest ejecutó cinco pruebas adicionales: **4 aprobadas, 1 fallida**. [Resumen nativo de VSTest](Evidencias/VSTest-Complementarias.png) · [Fila de RG-20](Evidencias/VSTest-RG20.png).
+
+| Verificación | Resultado obtenido | Estado |
+| --- | --- | --- |
+| DP-02 · Plan de AV-01 | La aplicación rechazó un segundo UIO–GYE a las 14:00 tras haber terminado el de las 09:00 en GYE. Sin reposición, esa parte del plan propuesto no es viable. Falta validar el plan operativo completo y obtener la aprobación docente. | PENDIENTE para el plan; control del servidor APROBADO |
+| DP-03 · Preparación y continuidad | Rechazó 59 minutos y una salida sin enlace al día siguiente. Aceptó 60 minutos exactos y el calendario enlazado. En el código el valor es una constante, mientras la ficha propone que sea configurable. | APROBADO para controles probados; configuración PENDIENTE |
+| DP-07 · Expiración | La consulta cambió la reserva a EXPIRADA, dejó la asignación LIBERADA, restituyó el séptimo asiento e impidió el pago. Se comprobaron ambos límites de vigencia. | APROBADO |
+| DP-08 · Reembolsos | CP-019 verificó el 80 %. La prueba adicional verificó que solo un administrador procesara el 100 % por cancelación aérea y dejara compra anulada, pago reversado, nota de crédito y asignación cancelada. | APROBADO para porcentajes |
+| DP-08 / RG-20 · Atomicidad | Al rechazar MongoDB la escritura de asignaciones, la reserva quedó CANCELADA. La asignación permaneció CONFIRMADA y la compra quedó PAGADA con el pago APROBADO. El rechazo fue inducido solo sobre la asignación del escenario aislado. | FALLIDO. Defecto confirmado de la aplicación congelada |
+
+La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y pago. La prueba roja se conserva. Corregir la aplicación requiere autorización docente por la restricción de Fase 5. Para reevaluarla por separado, use el filtro **FullyQualifiedName~VerificacionesComplementarias** con la solución y el mismo entorno MongoDB aislado.
+
+### Comprobación de entorno y alcance
+
+- SQL Server 2019, instancia predeterminada **MSSQLSERVER**, servicio en ejecución. **SQL Browser** también estaba iniciado. La conexión original usa autenticación integrada a **Core_AerolineaVipIdentity**. La persona operadora confirmó consulta a master y que **AerolineaVIP_Pruebas_Grupo05** está ONLINE desde su perfil. El entorno restringido siguió fallando antes del login: **Microsoft.Data.SqlClient 0x80131904, número 20** al solicitar cifrado, **0x8009030E** en ODBC/SChannel y contexto **SSPI** no disponible con autenticación integrada. La verificación se realizó sin escribir en la base original.
+- El perfil restringido carecía de un certificado ASP.NET Core válido. Kestrel redirigió HTTP con **307** y, aun cargando el certificado local de diagnóstico, SChannel falló con **0x8009030E** al obtener credenciales TLS. Este fallo de servidor HTTPS es independiente del inicio de sesión integrado de SQL Server. La URI OAuth esperada es **https://localhost:7207/signin-google**. El ejemplo de clase usa Microsoft y el proyecto usa Google con secretos locales. Un login externo real sigue pendiente sin credenciales autorizadas y ejecución comprobada.
+- El instructivo exige **14 colecciones**, aunque el diagrama del enunciado en §11.1.2 enumera **13**: aeronaves, vuelos, rutas, aeropuertos, itinerarios, tramos, reservas, pasajeros, compras, pagos, checkIn, comprobantes y auditoría. El script inicial del grupo y el ejemplo de exposición materializan **11**, las mismas de la base original: aeronaves, vuelos, rutas, aeropuertos, itinerarios, reservas, pasajeros, compras, asignaciones, catalogos y datosEmisor. El código mapea esas 11 y **auditoria**, comprobada en una base aislada, para un total de 12 colecciones mapeadas. Tramos se guarda en **itinerarios.tramos**, pagos y comprobantes en **compras.pagos** y **compras.comprobantes**, y check-in en **asignaciones.checkIn**. Las cuatro entidades separadas del diagrama permanecen embebidas. El nombre requerido para una colección 14 y cualquier migración requieren aclaración y autorización docente.
+- CP-031 / RNF-013 pide recuperar una copia controlada y comprobar datos. El caso no especifica dos motores. La muestra BSON restaurada cumple ese escenario de MongoDB. El plan de respaldo de ambos motores del §14.2, los objetivos RPO/RTO de DP-14 y el cumplimiento regulatorio de DP-15 pertenecen a despliegue o fuera del alcance de este parcial. No se comprobó una restauración SQL completa.
+- El filtro de Identity quedó preparado para la sesión Windows que tiene acceso efectivo a la base. Al cerrar este informe no había un TRX nuevo verificado.
+- El diseño adaptable de las pantallas autenticadas y los recorridos completos por rol siguen pendientes de evidencia en navegador.
+
+### Estado actualizado de los casos académicos
+
+**32 casos:** 25 APROBADOS, 0 FALLIDOS y 7 PENDIENTES. La prueba complementaria RG-20 se informa aparte.
+
+**19 críticos:** 14 APROBADOS, 0 FALLIDOS y 5 PENDIENTES.
+
+| Caso | Escenario | Estado actual | Evidencia |
+| --- | --- | --- | --- |
+| CP-001 | Registro válido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-002 | Inicio de sesión válido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-003 | Credenciales incorrectas | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-004 | Acceso administrativo indebido | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-006 | Día de operación no válido | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-008 | Viaje a Galápagos con escala | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-009 | Límite de siete asientos | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-010 | Asignación de aeronave | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-011 | Aeronave no disponible | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-012 | Asiento ya ocupado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-013 | Solicitudes concurrentes | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-015 | Creación de reserva | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-017 | Compra con pago aprobado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-018 | Pago rechazado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-021 | Check-in no autorizado | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-026 | Integridad referencial | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-027 | Validación en servidor | PENDIENTE | La comprobación requiere el perfil Windows con SQL Server aislado. |
+| CP-028 | Solicitud repetida | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
+| CP-031 | Restauración de respaldo | APROBADO | [VSTest original](Evidencias/VSTest-Casos.png) |
