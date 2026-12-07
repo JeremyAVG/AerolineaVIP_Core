@@ -12,6 +12,13 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
 {
     private static readonly SemaphoreSlim Operaciones = new(1, 1);
 
+    public static async Task ExpirarPendientesAsync(AerolineaMongoContext db)
+    {
+        await Operaciones.WaitAsync();
+        try { await ExpirarAsync(db); }
+        finally { Operaciones.Release(); }
+    }
+
     private static async Task<T> EjecutarOperacionAsync<T>(Func<Task<T>> operacion)
     {
         await Operaciones.WaitAsync();
@@ -40,7 +47,7 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
 
     private static DateTime SalidaUtc(Vuelo vuelo) => vuelo.SalidaUtc;
 
-    private async Task ExpirarAsync()
+    private static async Task ExpirarAsync(AerolineaMongoContext db)
     {
         var vencidas = await db.Reservas.Find(r => r.estado == "PENDIENTE" && r.fechaExpiracion <= DateTime.UtcNow).ToListAsync();
         foreach (var reserva in vencidas)
@@ -57,7 +64,7 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
     public async Task<List<Reserva>> ListarAsync(string usuarioId, bool personal, string? estado = null, DateTime? desde = null,
         DateTime? hasta = null, string? codigo = null, string? documento = null)
     {
-        await EjecutarOperacionAsync(async () => { await ExpirarAsync(); return true; });
+        await ExpirarPendientesAsync(db);
         var f = Builders<Reserva>.Filter;
         var filtro = personal ? f.Empty : f.Eq(r => r.usuarioId, usuarioId);
         if (!string.IsNullOrWhiteSpace(estado)) filtro &= f.Eq(r => r.estado, estado.Trim().ToUpperInvariant());
@@ -80,7 +87,7 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
     private async Task<Reserva?> ObtenerConExpiracionAsync(string? id, string usuarioId, bool personal)
     {
         if (!IdValido(id)) return null;
-        await ExpirarAsync();
+        await ExpirarAsync(db);
         var reserva = await db.Reservas.Find(r => r._id == id).FirstOrDefaultAsync();
         if (reserva == null || (!personal && reserva.usuarioId != usuarioId)) return null;
         return reserva;
@@ -104,6 +111,12 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
 
     // Pantallas 7-8 para itinerarios: vuelos del itinerario y asientos libres en TODOS los tramos (DP-09: mínimo de los tramos)
     public async Task<(Itinerario? Itinerario, List<Vuelo> Vuelos, List<int> AsientosLibres)> DisponibilidadItinerarioAsync(string? itinerarioId)
+    {
+        await ExpirarPendientesAsync(db);
+        return await ConsultarItinerarioAsync(itinerarioId);
+    }
+
+    private async Task<(Itinerario? Itinerario, List<Vuelo> Vuelos, List<int> AsientosLibres)> ConsultarItinerarioAsync(string? itinerarioId)
     {
         if (!IdValido(itinerarioId)) return (null, new(), new());
         var itinerario = await db.Itinerarios.Find(i => i._id == itinerarioId).FirstOrDefaultAsync();
@@ -130,7 +143,7 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
     private async Task<(string? Id, string Mensaje)> CrearVueloAsync(string usuarioId, string vueloId, int asiento,
         Pasajero datosPasajero, string? actorId)
     {
-        await ExpirarAsync();
+        await ExpirarAsync(db);
         if (!IdValido(vueloId)) return (null, "Seleccione un vuelo válido.");
         var vuelo = await db.Vuelos.Find(v => v._id == vueloId).FirstOrDefaultAsync();
         if (vuelo == null) return (null, "El vuelo ya no admite reservas.");
@@ -147,8 +160,8 @@ public class ReservasService(AerolineaMongoContext db, ILogger<ReservasService> 
     private async Task<(string? Id, string Mensaje)> CrearItinerarioInternoAsync(string usuarioId, string itinerarioId, int asiento,
         Pasajero datosPasajero, string? actorId)
     {
-        await ExpirarAsync();
-        var (itinerario, vuelos, _) = await DisponibilidadItinerarioAsync(itinerarioId);
+        await ExpirarAsync(db);
+        var (itinerario, vuelos, _) = await ConsultarItinerarioAsync(itinerarioId);
         if (itinerario == null || !itinerario.EstaActivo) return (null, "El itinerario no está disponible para la venta.");
         if (vuelos.Count != itinerario.tramos.Count || vuelos.Count == 0) return (null, "El itinerario tiene tramos sin vuelo. Solicite revisión administrativa.");
         var porId = vuelos.ToDictionary(v => v._id);

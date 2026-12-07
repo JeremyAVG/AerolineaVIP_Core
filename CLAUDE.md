@@ -40,7 +40,7 @@ AerolineaVIP_Core/
 
 ## Roles y usuarios de prueba
 Roles: **Superusuario, Administrador, Counter, Pasajero** (constantes en `RolesSistema`).
-`superusuario/Super#2026` · `admin01/Admin#2026` · `counter01/Counter#2026` · `pasajero01/Pasajero#2026`.
+`superusuario/[configurar localmente]` · `admin01/[configurar localmente]` · `counter01/[configurar localmente]` · `pasajero01/[configurar localmente]`.
 El registro público **solo** crea Pasajero (validado en `CuentaService`). Un Administrador no puede dar/quitar Superusuario ni Administrador (`RolesService`). Los usuarios de proveedor externo (Google) quedan como Pasajero.
 
 ## Reglas de negocio vigentes (resumen)

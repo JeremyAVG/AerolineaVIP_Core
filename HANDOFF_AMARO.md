@@ -43,10 +43,10 @@ En el primer arranque se crean por código los roles y usuarios de prueba:
 
 | Usuario | Rol | Contraseña |
 |---|---|---|
-| `superusuario` | Superusuario | `Super#2026` |
-| `admin01` | Administrador | `Admin#2026` |
-| `counter01` | Counter | `Counter#2026` |
-| `pasajero01` | Pasajero | `Pasajero#2026` |
+| `superusuario` | Superusuario | `[configurar localmente]` |
+| `admin01` | Administrador | `[configurar localmente]` |
+| `counter01` | Counter | `[configurar localmente]` |
+| `pasajero01` | Pasajero | `[configurar localmente]` |
 
 ## 5. Estado de los 16 puntos del ZIP
 | # | Punto | Estado |

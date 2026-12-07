@@ -29,6 +29,7 @@ namespace AerolineaVIP_Core.Services
 
         public async Task<List<Vuelo>> BuscarAsync(string? origen, string? destino, DateTime? fecha, int pasajeros)
         {
+            await ReservasService.ExpirarPendientesAsync(_context);
             var filtro = Builders<Vuelo>.Filter.Empty;
             if (!string.IsNullOrWhiteSpace(origen)) filtro &= Builders<Vuelo>.Filter.Eq(v => v.ruta.origen.codigoIATA, origen.Trim().ToUpperInvariant());
             if (!string.IsNullOrWhiteSpace(destino)) filtro &= Builders<Vuelo>.Filter.Eq(v => v.ruta.destino.codigoIATA, destino.Trim().ToUpperInvariant());
@@ -50,6 +51,7 @@ namespace AerolineaVIP_Core.Services
         // La disponibilidad del itinerario es el mínimo de sus tramos.
         public async Task<List<(Itinerario Itinerario, List<Vuelo> Vuelos, int Disponibles)>> BuscarItinerariosAsync(string? origen, string? destino, DateTime? fecha)
         {
+            await ReservasService.ExpirarPendientesAsync(_context);
             var resultado = new List<(Itinerario, List<Vuelo>, int)>();
             var itinerarios = await _context.Itinerarios.Find(i => i.estado == "ACTIVO").ToListAsync();
             var ids = itinerarios.SelectMany(i => i.tramos.Select(t => t.vueloId)).Distinct().ToList();
@@ -80,6 +82,7 @@ namespace AerolineaVIP_Core.Services
 
         public async Task<Vuelo?> ObtenerDetalleAsync(string? id)
         {
+            await ReservasService.ExpirarPendientesAsync(_context);
             if (string.IsNullOrEmpty(id) || !ObjectId.TryParse(id, out _))
             {
                 return null;
