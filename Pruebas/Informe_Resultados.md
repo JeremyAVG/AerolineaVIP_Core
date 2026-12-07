@@ -57,8 +57,27 @@ La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y
 - El instructivo exige **14 colecciones**, aunque el diagrama del enunciado en §11.1.2 enumera **13**: aeronaves, vuelos, rutas, aeropuertos, itinerarios, tramos, reservas, pasajeros, compras, pagos, checkIn, comprobantes y auditoría. El script inicial del grupo y el ejemplo de exposición materializan **11**, las mismas de la base original: aeronaves, vuelos, rutas, aeropuertos, itinerarios, reservas, pasajeros, compras, asignaciones, catalogos y datosEmisor. El código mapea esas 11 y **auditoria**, comprobada en una base aislada, para un total de 12 colecciones mapeadas. Tramos se guarda en **itinerarios.tramos**, pagos y comprobantes en **compras.pagos** y **compras.comprobantes**, y check-in en **asignaciones.checkIn**. Las cuatro entidades separadas del diagrama permanecen embebidas. El nombre requerido para una colección 14 y cualquier migración requieren aclaración y autorización docente.
 - CP-031 / RNF-013 pide recuperar una copia controlada y comprobar datos. El caso no especifica dos motores. La muestra BSON restaurada cumple ese escenario de MongoDB. El plan de respaldo de ambos motores del §14.2, los objetivos RPO/RTO de DP-14 y el cumplimiento regulatorio de DP-15 pertenecen a despliegue o fuera del alcance de este parcial. No se comprobó una restauración SQL completa.
 - Filtro de Identity ejecutado sobre SQL aislado desde el perfil Windows del usuario. Obtuvo **6 aprobadas y 0 fallidas**. [Resultados por caso del filtro](Evidencias/resultado-Identity.json).
-- [Edge con HTTPS y cuentas académicas de prueba](Evidencias/navegador-autenticado.json). Los cuatro roles ingresaron; Pasajero no accedió al dashboard; Counter reservó para el titular; se verificaron pantallas de administración, reportes y roles. Se recorrieron pantallas protegidas en escritorio, tablet y móvil. Las claves de las cuentas se generaron localmente y no se incluyeron en los artefactos.
-- **Google OAuth — PENDIENTE.** Se confirmó la URI. Falta evidencia de un ingreso real con credenciales autorizadas.
+- [Edge con HTTPS y cuentas académicas de prueba](Evidencias/navegador-autenticado.json). Los cuatro roles ingresaron; Pasajero no accedió al dashboard; Counter reservó para el titular; se verificaron pantallas de administración, reportes y roles. Se recorrieron pantallas protegidas en escritorio, tablet y móvil.
+- **Credenciales académicas — APROBADO.** El 7 de diciembre, las cuatro cuentas de demostración iniciaron sesión en HTTPS y SQL Server confirmó los roles esperados en una base aislada. Las claves se incluyeron exclusivamente en la presentación privada. [Registro sin claves](Evidencias/Verificacion-Cuentas.json).
+- **Google OAuth — APROBADO.** El 7 de diciembre, se completó el ingreso real por HTTPS con el cliente OAuth de prueba configurado en **Administrar secretos de usuario** de Visual Studio. Identity registró una cuenta vinculada a Google con el único rol **Pasajero** en una base SQL aislada. Se utilizó `https://localhost:7207/signin-google`. [Evidencia del verificador](Evidencias/Google-Identity.json).
+
+### Verificación de los trece módulos
+
+| Módulo | Resultado y alcance | Evidencia |
+| --- | --- | --- |
+| MOD-01 · Identidad y seguridad | **APROBADO.** Registro, acceso de los cuatro roles, rechazo de credenciales incorrectas y de acceso administrativo como Pasajero. | CP-001 a CP-004 y [cuentas de demostración](Evidencias/Verificacion-Cuentas.json) |
+| MOD-02 · Consulta de itinerarios | **APROBADO** para búsqueda, calendario y escala dominical. La aprobación del plan de flota de DP-02 sigue pendiente. | CP-005 a CP-008 y controles de DP-02 y DP-03 |
+| MOD-03 · Flota y disponibilidad | **APROBADO.** Siete asientos, rechazo de aeronave indisponible, conflictos de asignación y concurrencia. | CP-009 a CP-013 |
+| MOD-04 · Pasajeros | **APROBADO.** Datos obligatorios en servidor y asociación de pasajero y reserva. | PU-08, CP-014, CP-015 y CP-027 |
+| MOD-05 · Reservas | **FALLIDO** en atomicidad de cancelación de una reserva pagada por RG-20. Creación, titularidad, expiración, concurrencia y cancelación ordinaria aprobadas. | CP-012, CP-013, CP-015, CP-016, CP-019, DP-07 y [RG-20](Evidencias/VSTest-RG20.png) |
+| MOD-06 · Compras y pagos | **APROBADO** para pago simulado aprobado, rechazado y repetido. RG-20 afecta la consistencia de la compra al cancelar una reserva pagada. | CP-017, CP-018 y CP-028 |
+| MOD-07 · Check-in | **APROBADO.** Ventana, elegibilidad y registro por tramo verificados. | CP-020 y CP-021 |
+| MOD-08 · Comprobantes | **APROBADO.** Factura y check-in persistidos y disponibles al titular. | CP-022 |
+| MOD-09 · Counter | **APROBADO.** Counter autenticado reservó para el titular, quien pudo consultar su reserva. | CP-023 y [captura de asistencia](Evidencias/Counter-asistencia.png) |
+| MOD-10 · Administración y reportes | **APROBADO** para gestión de aeronave y reporte de ocupación. Se abrió el listado de usuarios. **PENDIENTE** la evidencia de un recorrido completo del CRUD de usuarios. | CP-024, CP-025 y [reportes](Evidencias/Reportes.png) |
+| MOD-11 · Gestión de roles | **APROBADO** para consulta de los cuatro roles y verificación de asignaciones iniciales. **PENDIENTE** la evidencia funcional de alta, edición y eliminación de un rol adicional. | [Roles](Evidencias/Roles.png) y [cuentas de demostración](Evidencias/Verificacion-Cuentas.json) |
+| MOD-12 · Dashboard | **APROBADO.** Indicadores visibles para Administrador y acceso denegado a Pasajero. | CP-004 y [dashboard](Evidencias/Dashboard.png) |
+| MOD-13 · Login federado | **APROBADO.** Ingreso real con Google y una cuenta vinculada con el único rol Pasajero. | [Google OAuth](Evidencias/Google-Identity.json) |
 
 ### Estado actualizado de los casos académicos
 

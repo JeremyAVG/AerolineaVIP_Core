@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-12-07T11:53:42.9504696-05:00",
+  "estado": "APROBADO",
+  "fase4": "cf4d66da554a5a72f66e731f6103b18244ba7e07",
+  "baseAislada": "AerolineaVIP_Pruebas_Demo_f01b25a4ce",
+  "cuentas": [
+    {
+      "usuario": "superusuario",
+      "rol": "Superusuario"
+    },
+    {
+      "usuario": "admin01",
+      "rol": "Administrador"
+    },
+    {
+      "usuario": "counter01",
+      "rol": "Counter"
+    },
+    {
+      "usuario": "pasajero01",
+      "rol": "Pasajero"
+    }
+  ]
+}

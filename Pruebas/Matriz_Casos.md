@@ -62,6 +62,8 @@ Estas verificaciones amplían la evidencia de las políticas del grupo. Los iden
 | DP-07 / RG-16 a RG-18 | Reserva pendiente en MongoDB aislado, con vencimiento adelantado para activar la consulta | Aplicar el límite de vigencia, pasar la reserva a EXPIRADA, liberar el asiento e impedir el pago |
 | DP-08 / RG-21 | Pago aprobado y cancelación aérea. Solicitud del titular y luego del administrador | Solo el administrador procesa el 100 %, reversa el pago, emite nota de crédito y libera el asiento |
 | DP-08 / RG-20 | Reserva pagada y escritura de asignación rechazada en la base aislada | La cancelación es atómica. El rechazo conserva la reserva y asignación confirmadas y la compra pagada |
+| MOD-01 · Credenciales de demostración | Inicio por HTTPS con superusuario, admin01, counter01 y pasajero01. Consulta de los roles en SQL Server aislado | Las cuatro cuentas ingresan con su rol esperado. [Evidencia sin claves](Evidencias/Verificacion-Cuentas.json) |
+| MOD-13 · Google OAuth | Inicio de sesión real por HTTPS con el almacén de secretos de Visual Studio y callback `/signin-google` | Identity vincula la cuenta externa y le asigna únicamente Pasajero. [Evidencia](Evidencias/Google-Identity.json) |
 
 
 El resultado consolidado de las pruebas está en el [informe de resultados](Informe_Resultados.md). Se contabiliza cada CP una sola vez y las verificaciones de decisiones se presentan aparte.
