@@ -13,6 +13,8 @@ namespace AerolineaVIP.Pruebas;
 
 public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
 {
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task CP_005_Buscar_Por_Origen_Destino_Fecha()
     {
@@ -76,7 +78,7 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
         var octavo = await entorno.Reservas.CrearAsync("octavo", vuelo._id, 8, EntornoMongo.Pasajero());
         Assert.Null(octavo.Id);
         Assert.Contains("1 y 7", octavo.Mensaje);
-        Assert.Equal(7, await entorno.Datos.Asignaciones.CountDocumentsAsync(a => a.vueloId == vuelo._id));
+        Assert.Equal(7, await entorno.Datos.Asignaciones.CountDocumentsAsync(a => a.vueloId == vuelo._id, cancellationToken: Cancelacion));
     }
 
     [Fact]
@@ -122,12 +124,12 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
             entorno.Reservas.CrearAsync("cliente-a", vuelo._id, 7, EntornoMongo.Pasajero()),
             entorno.Reservas.CrearAsync("cliente-b", vuelo._id, 7, EntornoMongo.Pasajero()));
         var ganadora = Assert.Single(dosSolicitudes, r => r.Id != null);
-        var almacenada = await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id && a.numeroAsiento == 7).SingleAsync();
+        var almacenada = await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id && a.numeroAsiento == 7).SingleAsync(Cancelacion);
         Assert.Equal(ganadora.Id, almacenada.reservaId);
 
         almacenada._id = EntornoMongo.Id();
         almacenada.pasajeroId = EntornoMongo.Id();
-        var error = await Assert.ThrowsAsync<MongoWriteException>(() => entorno.Datos.Asignaciones.InsertOneAsync(almacenada));
+        var error = await Assert.ThrowsAsync<MongoWriteException>(() => entorno.Datos.Asignaciones.InsertOneAsync(almacenada, cancellationToken: Cancelacion));
         Assert.Equal(ServerErrorCategory.DuplicateKey, error.WriteError.Category);
     }
 
@@ -140,7 +142,7 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
         var (id, mensaje) = await entorno.Reservas.CrearAsync("cliente", vuelo._id, 1, pasajero);
         Assert.Null(id);
         Assert.Contains("apellidos", mensaje);
-        Assert.False(await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id).AnyAsync());
+        Assert.False(await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id).AnyAsync(Cancelacion));
     }
 
     [Fact]
@@ -253,7 +255,7 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
     [Fact]
     public async Task CP_024_Gestion_Actualiza_Y_Valida_Entidad()
     {
-        var avion = (await entorno.Datos.Aeronaves.Find(a => a.matricula == "AV-02").ToListAsync()).First();
+        var avion = (await entorno.Datos.Aeronaves.Find(a => a.matricula == "AV-02").ToListAsync(Cancelacion)).First();
         avion.estado = "NO_DISPONIBLE";
         await entorno.Administracion.GuardarAeronaveAsync(avion, false);
         Assert.Equal("NO_DISPONIBLE", (await entorno.Administracion.AeronaveAsync(avion._id))!.estado);
@@ -284,8 +286,8 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
         var vuelo = EntornoMongo.Id();
         var cliente = EntornoMongo.Id();
         Assert.Null((await entorno.Reservas.CrearAsync(cliente, vuelo, 1, EntornoMongo.Pasajero())).Id);
-        Assert.False(await entorno.Datos.Reservas.Find(r => r.usuarioId == cliente).AnyAsync());
-        Assert.False(await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo).AnyAsync());
+        Assert.False(await entorno.Datos.Reservas.Find(r => r.usuarioId == cliente).AnyAsync(Cancelacion));
+        Assert.False(await entorno.Datos.Asignaciones.Find(a => a.vueloId == vuelo).AnyAsync(Cancelacion));
     }
 
     [Fact]
@@ -296,7 +298,7 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
             entorno.Reservas.PagarAsync(id, "titular", false, "9820", "Titular ficticio"),
             entorno.Reservas.PagarAsync(id, "titular", false, "9820", "Titular ficticio"));
         Assert.Single(respuestas, t => t.StartsWith("Compra confirmada"));
-        var documento = Assert.Single(await entorno.Datos.Compras.Find(c => c.reservaId == id).ToListAsync());
+        var documento = Assert.Single(await entorno.Datos.Compras.Find(c => c.reservaId == id).ToListAsync(Cancelacion));
         Assert.Single(documento.pagos, p => p.estado == "APROBADO");
         Assert.Single(documento.comprobantes, c => c.tipo == "FACTURA");
     }
@@ -305,8 +307,8 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
     public async Task CP_031_Restaurar_Respaldo_Mongo_En_Otra_Base()
     {
         var id = await entorno.ReservarAsync(await entorno.VueloAsync(), "cliente-respaldado");
-        var reserva = await entorno.Datos.Reservas.Find(r => r._id == id).SingleAsync();
-        var asignacion = await entorno.Datos.Asignaciones.Find(a => a.reservaId == id).SingleAsync();
+        var reserva = await entorno.Datos.Reservas.Find(r => r._id == id).SingleAsync(Cancelacion);
+        var asignacion = await entorno.Datos.Asignaciones.Find(a => a.reservaId == id).SingleAsync(Cancelacion);
         var cliente = new MongoClient(entorno.Conexion);
         var destino = cliente.GetDatabase(entorno.Nombre + "_Copia");
         var respaldo = Path.Combine(Path.GetTempPath(), entorno.Nombre + ".bson");
@@ -314,17 +316,17 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
         {
             ["reserva"] = reserva.ToBsonDocument(), ["asignacion"] = asignacion.ToBsonDocument()
         };
-        await File.WriteAllBytesAsync(respaldo, contenido.ToBson());
+        await File.WriteAllBytesAsync(respaldo, contenido.ToBson(), cancellationToken: Cancelacion);
         try
         {
-            var recuperado = BsonSerializer.Deserialize<BsonDocument>(await File.ReadAllBytesAsync(respaldo));
+            var recuperado = BsonSerializer.Deserialize<BsonDocument>(await File.ReadAllBytesAsync(respaldo, Cancelacion));
             var reservas = destino.GetCollection<BsonDocument>("reservas");
             var asignaciones = destino.GetCollection<BsonDocument>("asignaciones");
-            Assert.Equal(0, await reservas.CountDocumentsAsync(Builders<BsonDocument>.Filter.Empty));
-            await reservas.InsertOneAsync(recuperado["reserva"].AsBsonDocument);
-            await asignaciones.InsertOneAsync(recuperado["asignacion"].AsBsonDocument);
-            var copia = Assert.Single(await reservas.Find(FilterDefinition<BsonDocument>.Empty).ToListAsync());
-            var asiento = Assert.Single(await asignaciones.Find(FilterDefinition<BsonDocument>.Empty).ToListAsync());
+            Assert.Equal(0, await reservas.CountDocumentsAsync(Builders<BsonDocument>.Filter.Empty, cancellationToken: Cancelacion));
+            await reservas.InsertOneAsync(recuperado["reserva"].AsBsonDocument, cancellationToken: Cancelacion);
+            await asignaciones.InsertOneAsync(recuperado["asignacion"].AsBsonDocument, cancellationToken: Cancelacion);
+            var copia = Assert.Single(await reservas.Find(FilterDefinition<BsonDocument>.Empty).ToListAsync(Cancelacion));
+            var asiento = Assert.Single(await asignaciones.Find(FilterDefinition<BsonDocument>.Empty).ToListAsync(Cancelacion));
             Assert.Equal(contenido["reserva"], copia);
             Assert.Equal(contenido["asignacion"], asiento);
             Assert.Equal(copia["_id"], asiento["reservaId"]);
@@ -342,7 +344,7 @@ public class CasosMongo(EntornoMongo entorno) : IClassFixture<EntornoMongo>
         var vuelo = await entorno.VueloAsync();
         var (id, _) = await entorno.Reservas.CrearAsync("cliente-ficticio", vuelo._id, 1, EntornoMongo.Pasajero(), "counter-ficticio");
         Assert.NotNull(id);
-        var evento = await entorno.Datos.Auditoria.Find(a => a.entidadId == id).SingleAsync();
+        var evento = await entorno.Datos.Auditoria.Find(a => a.entidadId == id).SingleAsync(Cancelacion);
         Assert.Equal("counter-ficticio", evento.actorId);
         Assert.Equal("RESERVAR", evento.operacion);
         Assert.Equal("APROBADO", evento.resultado);

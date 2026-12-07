@@ -20,6 +20,8 @@ namespace AerolineaVIP.Pruebas;
 
 public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
 {
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
     private const string Login = "/Identity/Account/Login";
     private const string Registro = "/Identity/Account/Register";
     private static string? SqlPruebas => Environment.GetEnvironmentVariable("AEROLINEAVIP_SQL_PRUEBAS");
@@ -55,14 +57,14 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
     private static async Task<HttpResponseMessage> EnviarAsync(HttpClient cliente, string pagina, string accion,
         Dictionary<string, string> campos)
     {
-        using var formulario = await cliente.GetAsync(pagina);
+        using var formulario = await cliente.GetAsync(pagina, Cancelacion);
         formulario.EnsureSuccessStatusCode();
-        var html = await formulario.Content.ReadAsStringAsync();
+        var html = await formulario.Content.ReadAsStringAsync(Cancelacion);
         var token = Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");
         Assert.True(token.Success, "Falta el token antifalsificación de la página " + pagina);
         campos["__RequestVerificationToken"] = WebUtility.HtmlDecode(token.Groups[1].Value);
         using var cuerpo = new FormUrlEncodedContent(campos);
-        return await cliente.PostAsync(accion, cuerpo);
+        return await cliente.PostAsync(accion, cuerpo, Cancelacion);
     }
 
     private static string ClaveFicticia() => "Pruebas!7aZ" + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
@@ -123,7 +125,7 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
             var (usuario, clave) = await UsuarioAsync(app, rol);
             using var ingreso = await IngresarAsync(cliente, usuario, clave);
             Assert.Equal(HttpStatusCode.Redirect, ingreso.StatusCode);
-            using var area = await cliente.GetAsync(rol is RolesSistema.Superusuario or RolesSistema.Administrador ? "/Dashboard" : "/Reservas");
+            using var area = await cliente.GetAsync(rol is RolesSistema.Superusuario or RolesSistema.Administrador ? "/Dashboard" : "/Reservas", Cancelacion);
             Assert.Equal(HttpStatusCode.OK, area.StatusCode);
         }
     }
@@ -136,10 +138,10 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
         var (usuario, _) = await UsuarioAsync(app, RolesSistema.Pasajero);
         using var ingreso = await IngresarAsync(cliente, usuario, "Incorrecta#789");
         Assert.Equal(HttpStatusCode.OK, ingreso.StatusCode);
-        var html = await ingreso.Content.ReadAsStringAsync();
+        var html = await ingreso.Content.ReadAsStringAsync(Cancelacion);
         Assert.DoesNotContain("SqlException", html);
         Assert.DoesNotContain("Incorrecta#789", html);
-        using var area = await cliente.GetAsync("/Reservas");
+        using var area = await cliente.GetAsync("/Reservas", Cancelacion);
         Assert.Equal(HttpStatusCode.Redirect, area.StatusCode);
         Assert.Contains("/Identity/Account/Login", area.Headers.Location!.ToString());
     }
@@ -152,7 +154,7 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
         var (usuario, clave) = await UsuarioAsync(app, RolesSistema.Pasajero);
         using var ingreso = await IngresarAsync(cliente, usuario, clave);
         Assert.Equal(HttpStatusCode.Redirect, ingreso.StatusCode);
-        using var area = await cliente.GetAsync("/Dashboard");
+        using var area = await cliente.GetAsync("/Dashboard", Cancelacion);
         Assert.Equal(HttpStatusCode.Redirect, area.StatusCode);
         Assert.Contains("AccessDenied", area.Headers.Location!.ToString());
     }
@@ -182,7 +184,7 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
         var cuentaTitular = await gestor.FindByNameAsync(titular);
         var cuentaCounter = await gestor.FindByNameAsync(counter);
         Assert.NotNull(await mongo.Reservas.ObtenerAsync(id, cuentaTitular!.Id, false));
-        var evento = await mongo.Datos.Auditoria.Find(a => a.entidadId == id).SingleAsync();
+        var evento = await mongo.Datos.Auditoria.Find(a => a.entidadId == id).SingleAsync(Cancelacion);
         Assert.Equal(cuentaCounter!.Id, evento.actorId);
     }
 
@@ -202,10 +204,10 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
                 ["vueloId"] = vuelo._id, ["asiento"] = "1", ["nombres"] = pasajero.nombres, ["apellidos"] = pasajero.apellidos
             });
         Assert.Equal(HttpStatusCode.OK, rechazo.StatusCode);
-        var html = await rechazo.Content.ReadAsStringAsync();
+        var html = await rechazo.Content.ReadAsStringAsync(Cancelacion);
         Assert.Contains(@"data-valmsg-for=""numeroDocumento""", html);
         Assert.Contains("field-validation-error", html);
-        Assert.False(await mongo.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id).AnyAsync());
+        Assert.False(await mongo.Datos.Asignaciones.Find(a => a.vueloId == vuelo._id).AnyAsync(Cancelacion));
     }
 
     [Fact]
@@ -213,11 +215,11 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
     {
         await using var app = Aplicacion();
         using var cliente = Cliente(app);
-        var html = await cliente.GetStringAsync("/");
+        var html = await cliente.GetStringAsync("/", Cancelacion);
         Assert.Contains(@"name=""viewport""", html);
         Assert.Contains(@"id=""tituloBusqueda""", html);
         Assert.Contains("navbar-toggler", html);
-        using var protegido = await cliente.GetAsync("/Reservas");
+        using var protegido = await cliente.GetAsync("/Reservas", Cancelacion);
         Assert.Equal(HttpStatusCode.Redirect, protegido.StatusCode);
     }
 
@@ -226,7 +228,7 @@ public class CasosWeb(EntornoMongo mongo) : IClassFixture<EntornoMongo>
     {
         await using var app = Aplicacion();
         using var cliente = Cliente(app);
-        var html = await cliente.GetStringAsync("/");
+        var html = await cliente.GetStringAsync("/", Cancelacion);
         foreach (var campo in new[] { "origen", "destino", "fecha", "pasajeros" })
         {
             Assert.Contains($"for=\"{campo}\"", html);
