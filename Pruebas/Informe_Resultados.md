@@ -14,7 +14,7 @@ Final de la ejecución registrado por VSTest: 2026-12-06T20:21:27.9140076-05:00.
 - El servicio MongoDB respondió y las pruebas mutaron exclusivamente bases aisladas. SQL Server arrancado en Windows rechazó la conexión del entorno con un error de SChannel; tampoco se dispuso de una cadena SQL aislada autorizada.
 - El servidor web redirigió HTTP a HTTPS con 307. El cliente recibió ECONNRESET durante la negociación TLS de Kestrel, por lo que las evidencias visuales se obtuvieron por HTTP local.
 - El proyecto de aplicación compiló sin errores. La solución con XUnit compiló con 28 advertencias xUnit1051 sobre el uso de CancellationToken en las pruebas, sin errores.
-- [Captura de VSTest](Evidencias/VSTest-Fase5.png) · [medidas en Edge y resultado del navegador](Evidencias/navegador.json). La captura procede del informe HTML nativo de VSTest. Los originales del runner conservan sus metadatos del host y se guardan localmente.
+- [Captura de VSTest](Evidencias/VSTest-Fase5.png) · [listado de casos del runner](Evidencias/VSTest-Casos.png) · [medidas en Edge y resultado del navegador](Evidencias/navegador.json). La captura procede del informe HTML nativo de VSTest. Los originales del runner conservan sus metadatos del host y se guardan localmente.
 
 ## Casos del enunciado
 
