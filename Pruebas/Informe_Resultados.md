@@ -79,6 +79,21 @@ La regla RG-20 requiere conservar consistencia entre reserva, asientos, compra y
 | MOD-12 · Dashboard | **APROBADO.** Indicadores visibles para Administrador y acceso denegado a Pasajero. | CP-004 y [dashboard](Evidencias/Dashboard.png) |
 | MOD-13 · Login federado | **APROBADO.** Ingreso real con Google y una cuenta vinculada con el único rol Pasajero. | [Google OAuth](Evidencias/Google-Identity.json) |
 
+### Diagnóstico del primer intento de CRUD de usuarios y roles
+
+El comprobador inicial marcó seis casos fallidos y siete pendientes por dependencia. [Resultado original íntegro](Evidencias/Administracion-Intento-Original.json). El programa reemplazó las excepciones de Playwright por un mensaje genérico. Los dos registros del servidor quedaron vacíos y el intento no guardó trazas HTTP ni una consulta de persistencia por operación. El proceso de PowerShell terminó al comprobar el código de salida de Node. Las operaciones sin resultado concluyente quedan pendientes de verificación funcional.
+
+| Caso | Operación y punto de diagnóstico | Resultado del primer intento |
+| --- | --- | --- |
+| ADM-01 | Crear un usuario, consultar su registro y verificar el rol Pasajero. El comprobador exigía un único aviso y el layout y la vista de usuarios incluyen el mismo parcial `_Mensajes`. | **FALLIDO** en el comprobador. Se reprodujo el error de selección con dos avisos. El primer intento no aisló el punto exacto de la excepción. |
+| ADM-03 | Crear un rol y luego intentar crearlo de nuevo. La vista de roles repite el mismo parcial y el comprobador buscaba un único aviso de creación o rechazo. | **FALLIDO** en el comprobador. Se reprodujo el error de selección con dos avisos. El primer intento no aisló el punto exacto de la excepción. |
+| ADM-09 | Intentar asignar Superusuario y Administrador desde una sesión de Administrador. La primera escritura prevista era `POST /Roles/Asignar`. | **FALLIDO** en el comprobador. La API HTTP externa usaba la confianza TLS de Node. El intento carece de código HTTP para determinar si llegó al filtro de autorización o a Identity. |
+| ADM-10 | Intentar renombrar y borrar los cuatro roles esenciales. La primera escritura prevista era `POST /Roles/Editar`. | **FALLIDO** en el comprobador. Sin código HTTP ni estado SQL por operación en el registro inicial. |
+| ADM-11 | Intentar borrar la cuenta inicial y retirar el rol al propio Superusuario. La primera escritura prevista era `POST /Roles/EliminarUsuario`. | **FALLIDO** en el comprobador. Sin código HTTP ni estado SQL por operación en el registro inicial. |
+| ADM-12 | Consultar `/Roles/Usuarios` e intentar `POST /Roles/Crear` desde una sesión de Pasajero. | **FALLIDO** en el comprobador. Sin código HTTP de la denegación en el registro inicial. |
+
+Con un certificado local sintético se reprodujo el rechazo del cliente HTTP de Node antes de recibir respuesta. La revisión externa admite avisos duplicados, emite las solicitudes HTTPS desde la sesión de Edge y conserva métodos, rutas, estados HTTP y una consulta de Identity de solo lectura. La lógica de los controladores, sus filtros de rol y antiforgery, y las vistas permanecen en el árbol evaluado de `cf4d66d`.
+
 ### Estado actualizado de los casos académicos
 
 **32 casos:** 32 APROBADOS, 0 FALLIDOS y 0 PENDIENTES. La prueba complementaria RG-20 se informa aparte.

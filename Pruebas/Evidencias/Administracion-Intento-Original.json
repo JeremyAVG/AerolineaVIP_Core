@@ -1,0 +1,86 @@
+{
+  "fecha": "2026-12-07T17:41:20.096Z",
+  "fase4": "cf4d66da554a5a72f66e731f6103b18244ba7e07",
+  "baseAislada": "AerolineaVIP_Pruebas_Admin_f7ddd9aa8b",
+  "estado": "FALLIDO",
+  "verificacion": [
+    {
+      "id": "ADM-01",
+      "escenario": "Crear y consultar un usuario en Identity",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-02",
+      "escenario": "Modificar y volver a consultar el usuario",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-03",
+      "escenario": "Crear, consultar y rechazar un rol duplicado",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-04",
+      "escenario": "Modificar el rol y verificar su nuevo nombre",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-05",
+      "escenario": "Asignar un rol adicional y consultar pertenencia",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-06",
+      "escenario": "Proteger un rol que tiene usuarios asignados",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-07",
+      "escenario": "Retirar el rol adicional",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-08",
+      "escenario": "Eliminar un rol adicional sin usuarios",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    },
+    {
+      "id": "ADM-09",
+      "escenario": "Restringir la asignación de roles privilegiados al Administrador",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-10",
+      "escenario": "Impedir renombrar y borrar los cuatro roles esenciales",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-11",
+      "escenario": "Proteger la cuenta inicial y el rol del propio Superusuario",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-12",
+      "escenario": "Denegar lectura y escritura administrativa al Pasajero",
+      "estado": "FALLIDO",
+      "detalle": "La operación del navegador o del servidor no se completó."
+    },
+    {
+      "id": "ADM-13",
+      "escenario": "Eliminar la cuenta de prueba sin reservas",
+      "estado": "PENDIENTE",
+      "detalle": "El escenario previo necesario no terminó correctamente."
+    }
+  ]
+}

@@ -64,6 +64,9 @@ Estas verificaciones amplían la evidencia de las políticas del grupo. Los iden
 | DP-08 / RG-20 | Reserva pagada y escritura de asignación rechazada en la base aislada | La cancelación es atómica. El rechazo conserva la reserva y asignación confirmadas y la compra pagada |
 | MOD-01 · Credenciales de demostración | Inicio por HTTPS con superusuario, admin01, counter01 y pasajero01. Consulta de los roles en SQL Server aislado | Las cuatro cuentas ingresan con su rol esperado. [Evidencia sin claves](Evidencias/Verificacion-Cuentas.json) |
 | MOD-13 · Google OAuth | Inicio de sesión real por HTTPS con el almacén de secretos de Visual Studio y callback `/signin-google` | Identity vincula la cuenta externa y le asigna únicamente Pasajero. [Evidencia](Evidencias/Google-Identity.json) |
+| MOD-10 · ADM-01, ADM-02 y ADM-13 | Crear, editar y eliminar una cuenta ficticia en Identity aislado | Consultar la cuenta con su rol y cambios. Tras eliminarla, su consulta individual devuelve 404 |
+| MOD-11 · ADM-03 a ADM-08 | Crear, consultar, renombrar, asignar, retirar y eliminar un rol adicional | Rechazar el nombre duplicado y la eliminación con usuarios asignados. Eliminar el rol una vez retirado |
+| MOD-10 y MOD-11 · ADM-09 a ADM-12 | Solicitudes con sesiones de Administrador, Superusuario y Pasajero | Rechazar la escalada de rol, proteger los roles y cuentas esenciales y denegar las operaciones administrativas de Pasajero |
 
 
-El resultado consolidado de las pruebas está en el [informe de resultados](Informe_Resultados.md). Se contabiliza cada CP una sola vez y las verificaciones de decisiones se presentan aparte.
+El resultado consolidado está en el [informe de resultados](Informe_Resultados.md). Se contabiliza cada CP una sola vez. El [primer intento administrativo](Evidencias/Administracion-Intento-Original.json) se conserva como verificación complementaria.
