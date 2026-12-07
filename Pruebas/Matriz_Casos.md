@@ -57,7 +57,7 @@ Estas verificaciones amplían la evidencia de las políticas del grupo. Los iden
 
 | Decisión | Datos y operación | Resultado esperado |
 | --- | --- | --- |
-| DP-02 / RG-03 a RG-05 | AV-01, UIO–GYE martes a las 09:00 y otro UIO–GYE a las 14:00, sin vuelo de regreso | El segundo vuelo se rechaza porque la aeronave permanece en GYE |
+| DP-02 / RG-03 a RG-05 | Escenario hipotético con AV-01, UIO–GYE martes a las 09:00 y otro UIO–GYE a las 14:00 sin regreso | El segundo vuelo se rechaza porque la aeronave permanece en GYE |
 | DP-03 / RG-06 y RG-07 | Regreso GYE–UIO con 59 o 60 minutos, más salida del siguiente día desde UIO | Rechazar 59 minutos y salida sin enlace. Aceptar 60 minutos y el calendario enlazado |
 | DP-07 / RG-16 a RG-18 | Reserva pendiente en MongoDB aislado, con vencimiento adelantado para activar la consulta | Aplicar el límite de vigencia, pasar la reserva a EXPIRADA, liberar el asiento e impedir el pago |
 | DP-08 / RG-21 | Pago aprobado y cancelación aérea. Solicitud del titular y luego del administrador | Solo el administrador procesa el 100 %, reversa el pago, emite nota de crédito y libera el asiento |
