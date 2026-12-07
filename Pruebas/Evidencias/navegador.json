@@ -1,0 +1,39 @@
+{
+  "fecha": "2026-12-07T01:17:26.982Z",
+  "navegador": "Microsoft Edge",
+  "resultado": [
+    {
+      "nombre": "Escritorio",
+      "width": 1440,
+      "height": 900,
+      "encabezado": true,
+      "formulario": true,
+      "resultados": true,
+      "tramos": 4,
+      "teclado": true,
+      "etiquetas": 4
+    },
+    {
+      "nombre": "Tablet",
+      "width": 820,
+      "height": 1080,
+      "encabezado": true,
+      "formulario": true,
+      "resultados": true,
+      "tramos": 4,
+      "teclado": true,
+      "etiquetas": 4
+    },
+    {
+      "nombre": "Movil",
+      "width": 390,
+      "height": 844,
+      "encabezado": true,
+      "formulario": true,
+      "resultados": true,
+      "tramos": 4,
+      "teclado": true,
+      "etiquetas": 4
+    }
+  ]
+}
