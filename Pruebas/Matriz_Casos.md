@@ -1,4 +1,4 @@
-﻿# Matriz de casos de prueba
+# Matriz de casos de prueba
 
 Aerolínea VIP · Grupo 05 · Segunda Entrega del Segundo Parcial. Casos del enunciado corregido §13.7 y datos §13.7.1. Se aplica la prioridad del instructivo de la segunda entrega, que marca CP-001 como crítica.
 
@@ -63,3 +63,5 @@ Estas verificaciones amplían la evidencia de las políticas del grupo. Los iden
 | DP-08 / RG-21 | Pago aprobado y cancelación aérea. Solicitud del titular y luego del administrador | Solo el administrador procesa el 100 %, reversa el pago, emite nota de crédito y libera el asiento |
 | DP-08 / RG-20 | Reserva pagada y escritura de asignación rechazada en la base aislada | La cancelación es atómica. El rechazo conserva la reserva y asignación confirmadas y la compra pagada |
 
+
+El resultado consolidado de las pruebas está en el [informe de resultados](Informe_Resultados.md). Se contabiliza cada CP una sola vez y las verificaciones de decisiones se presentan aparte.

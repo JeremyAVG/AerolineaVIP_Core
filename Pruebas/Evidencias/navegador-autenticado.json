@@ -1,0 +1,30 @@
+{
+  "fecha": "2026-12-07T02:13:44.491Z",
+  "https": "https://localhost:7207",
+  "estados": {
+    "MOD_01": {
+      "estado": "APROBADO",
+      "detalle": "Ingresaron las cuatro cuentas. Dashboard denegado a Pasajero."
+    },
+    "MOD_09": {
+      "estado": "APROBADO",
+      "detalle": "Counter creó una reserva a nombre del cliente y este la consultó."
+    },
+    "MOD_10": {
+      "estado": "APROBADO",
+      "detalle": "Administrador abrió reportes y el listado de usuarios."
+    },
+    "MOD_11": {
+      "estado": "APROBADO",
+      "detalle": "Superusuario consultó los cuatro roles."
+    },
+    "MOD_12": {
+      "estado": "APROBADO",
+      "detalle": "Dashboard muestra indicadores para Administrador."
+    },
+    "CP_029": {
+      "estado": "APROBADO",
+      "detalle": "Inicio, búsqueda, reserva y pantalla de check-in bajo sesión real en tres tamaños."
+    }
+  }
+}
