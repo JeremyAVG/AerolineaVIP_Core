@@ -16,6 +16,7 @@ namespace AerolineaVIP_Core.Data
         public const string Asignaciones = "asignaciones";
         public const string Compras = "compras";
         public const string DatosEmisor = "datosEmisor";
+        public const string Auditoria = "auditoria";
 
         // Tipo de catalogo que indica que estados de asignacion ocupan asiento
         public const string TipoEstadoAsignacion = "EstadoAsignacion";

@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(CompraMetadata))]
+    [ModelMetadataType(typeof(Compra.Metadata))]
     public partial class Compra
     {
         [BsonIgnore]
@@ -23,27 +23,33 @@ namespace AerolineaVIP_Core.Models
         {
             return ultimosCuatroDigitos == "0000";
         }
-    }
 
-    public class CompraMetadata
-    {
-        [Range(0.01, 1000000, ErrorMessage = "El importe debe ser mayor que cero.")]
-        [Display(Name = "Importe")]
-        public decimal importe { get; set; }
+        public static decimal CalcularImporte(IEnumerable<Asignacion> asignaciones) =>
+            asignaciones.Where(a => a.OcupaAsiento).Sum(a => a.importeTramo);
 
-        [Required(ErrorMessage = "La moneda es obligatoria.")]
-        [Display(Name = "Moneda")]
-        public string moneda { get; set; } = default!;
+        public static decimal CalcularReembolso(decimal importe, bool vueloCancelado) =>
+            decimal.Round(importe * (vueloCancelado ? 1m : .8m), 2);
 
-        [Required(ErrorMessage = "El estado es obligatorio.")]
-        [Display(Name = "Estado")]
-        public string estado { get; set; } = default!;
+        public class Metadata
+        {
+            [Range(0.01, 1000000, ErrorMessage = "El importe debe ser mayor que cero.")]
+            [Display(Name = "Importe")]
+            public decimal importe { get; set; }
 
-        [Required(ErrorMessage = "La clave de idempotencia es obligatoria.")]
-        [Display(Name = "Clave de idempotencia")]
-        public string claveIdempotencia { get; set; } = default!;
+            [Required(ErrorMessage = "La moneda es obligatoria.")]
+            [Display(Name = "Moneda")]
+            public string moneda { get; set; } = default!;
 
-        [Display(Name = "Fecha de compra")]
-        public DateTime fechaCompra { get; set; }
+            [Required(ErrorMessage = "El estado es obligatorio.")]
+            [Display(Name = "Estado")]
+            public string estado { get; set; } = default!;
+
+            [Required(ErrorMessage = "La clave de idempotencia es obligatoria.")]
+            [Display(Name = "Clave de idempotencia")]
+            public string claveIdempotencia { get; set; } = default!;
+
+            [Display(Name = "Fecha de compra")]
+            public DateTime fechaCompra { get; set; }
+        }
     }
 }

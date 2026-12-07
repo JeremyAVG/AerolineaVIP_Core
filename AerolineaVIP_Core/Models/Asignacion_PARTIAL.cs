@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(AsignacionMetadata))]
+    [ModelMetadataType(typeof(Asignacion.Metadata))]
     public partial class Asignacion
     {
         // Estados que ocupan un asiento (los mismos que usa el indice unico ux_asiento_activo_por_vuelo)
@@ -36,20 +36,20 @@ namespace AerolineaVIP_Core.Models
         {
             return numeroAsiento >= 1 && numeroAsiento <= Vuelo.CapacidadMaximaPorVuelo;
         }
-    }
 
-    public class AsignacionMetadata
-    {
-        [Range(1, 7, ErrorMessage = "El asiento debe estar entre 1 y 7.")]
-        [Display(Name = "Asiento")]
-        public int numeroAsiento { get; set; }
+        public class Metadata
+        {
+            [Range(1, 7, ErrorMessage = "El asiento debe estar entre 1 y 7.")]
+            [Display(Name = "Asiento")]
+            public int numeroAsiento { get; set; }
 
-        [Range(0, 100000, ErrorMessage = "El importe no es válido.")]
-        [Display(Name = "Importe")]
-        public decimal importeTramo { get; set; }
+            [Range(0, 100000, ErrorMessage = "El importe no es válido.")]
+            [Display(Name = "Importe")]
+            public decimal importeTramo { get; set; }
 
-        [Required(ErrorMessage = "El estado es obligatorio.")]
-        [Display(Name = "Estado")]
-        public string estado { get; set; } = default!;
+            [Required(ErrorMessage = "El estado es obligatorio.")]
+            [Display(Name = "Estado")]
+            public string estado { get; set; } = default!;
+        }
     }
 }

@@ -1,3 +1,5 @@
+using AerolineaVIP_Core.Data;
+using MongoDB.Driver;
 using System.Text.RegularExpressions;
 using AerolineaVIP_Core.Models;
 using Microsoft.AspNetCore.Identity;
@@ -11,11 +13,13 @@ namespace AerolineaVIP_Core.Services
     {
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly AerolineaMongoContext _mongo;
 
-        public RolesService(RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager)
+        public RolesService(RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager, AerolineaMongoContext mongo)
         {
             _roleManager = roleManager;
             _userManager = userManager;
+            _mongo = mongo;
         }
 
         public async Task<List<IdentityRole>> ListarRolesAsync()
@@ -46,6 +50,23 @@ namespace AerolineaVIP_Core.Services
                 return Fallo("RolDuplicado", "Ya existe un rol con ese nombre.");
             }
             return await _roleManager.CreateAsync(new IdentityRole(nombre));
+        }
+
+        public async Task<IdentityResult> EditarRolAsync(string id, string? nombre)
+        {
+            var rol = await _roleManager.FindByIdAsync(id);
+            if (rol == null) return Fallo("RolNoExiste", "El rol no existe.");
+            if (RolesSistema.EsRolBase(rol.Name)) return Fallo("RolBase", "Los roles base conservan su nombre.");
+            nombre = nombre?.Trim();
+            if (string.IsNullOrWhiteSpace(nombre) || !Regex.IsMatch(nombre, @"^[A-Za-zÁÉÍÓÚáéíóúÑñ ]{3,30}$"))
+                return Fallo("NombreInvalido", "El nombre del rol debe tener entre 3 y 30 letras.");
+
+            var asignados = await _userManager.GetUsersInRoleAsync(rol.Name!);
+            rol.Name = nombre;
+            var resultado = await _roleManager.UpdateAsync(rol);
+            if (resultado.Succeeded)
+                foreach (var usuario in asignados) await _userManager.UpdateSecurityStampAsync(usuario);
+            return resultado;
         }
 
         public async Task<IdentityResult> EliminarRolAsync(string? id)
@@ -87,6 +108,38 @@ namespace AerolineaVIP_Core.Services
             return id == null ? null : await _userManager.FindByIdAsync(id);
         }
 
+        public async Task<IdentityResult> EditarUsuarioAsync(string id, string? nombre, string? correo, bool actorEsSuperusuario)
+        {
+            var usuario = await BuscarUsuarioAsync(id);
+            if (usuario == null) return Fallo("UsuarioNoExiste", "El usuario no existe.");
+            if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(correo))
+                return Fallo("DatosObligatorios", "Ingrese nombre de usuario y correo.");
+            if (IdentitySeeder.EsCuentaInicial(usuario.UserName, usuario.Email) || IdentitySeeder.EsCuentaInicial(nombre, correo))
+                return Fallo("CuentaInicial", "Los datos de las cuentas iniciales se gestionan en la configuración.");
+            var permiso = await PuedeGestionarAsync(usuario, RolesSistema.Pasajero, actorEsSuperusuario);
+            if (permiso != null) return permiso;
+
+            if (!string.Equals(usuario.Email, correo.Trim(), StringComparison.OrdinalIgnoreCase))
+                usuario.EmailConfirmed = false;
+            usuario.UserName = nombre.Trim();
+            usuario.Email = correo.Trim();
+            return await _userManager.UpdateAsync(usuario);
+        }
+
+        public async Task<IdentityResult> EliminarUsuarioAsync(string id, string actorId, bool actorEsSuperusuario)
+        {
+            var usuario = await BuscarUsuarioAsync(id);
+            if (usuario == null) return Fallo("UsuarioNoExiste", "El usuario no existe.");
+            if (usuario.Id == actorId || IdentitySeeder.EsCuentaInicial(usuario.UserName, usuario.Email) ||
+                await _userManager.IsInRoleAsync(usuario, RolesSistema.Superusuario))
+                return Fallo("UsuarioProtegido", "La cuenta propia, inicial o de Superusuario está protegida.");
+            var permiso = await PuedeGestionarAsync(usuario, RolesSistema.Pasajero, actorEsSuperusuario);
+            if (permiso != null) return permiso;
+            if (await _mongo.Reservas.Find(r => r.usuarioId == id).AnyAsync())
+                return Fallo("UsuarioConReservas", "El usuario conserva reservas asociadas.");
+            return await _userManager.DeleteAsync(usuario);
+        }
+
         public async Task<IList<string>> RolesDeUsuarioAsync(IdentityUser usuario)
         {
             return await _userManager.GetRolesAsync(usuario);
@@ -123,7 +176,9 @@ namespace AerolineaVIP_Core.Services
             {
                 return Fallo("YaTieneRol", "El usuario ya tiene ese rol.");
             }
-            return await _userManager.AddToRoleAsync(usuario, rol);
+            var asignado = await _userManager.AddToRoleAsync(usuario, rol);
+            if (asignado.Succeeded) await _userManager.UpdateSecurityStampAsync(usuario);
+            return asignado;
         }
 
         public async Task<IdentityResult> RevocarRolAsync(string? usuarioId, string? rol, bool actorEsSuperusuario, string actorId)
@@ -142,7 +197,7 @@ namespace AerolineaVIP_Core.Services
             {
                 return permitido;
             }
-            if (rol == RolesSistema.Superusuario)
+            if (string.Equals(rol, RolesSistema.Superusuario, StringComparison.OrdinalIgnoreCase))
             {
                 if (usuario.Id == actorId)
                 {
@@ -154,7 +209,9 @@ namespace AerolineaVIP_Core.Services
                     return Fallo("UltimoSuper", "Debe existir al menos un Superusuario.");
                 }
             }
-            return await _userManager.RemoveFromRoleAsync(usuario, rol);
+            var revocado = await _userManager.RemoveFromRoleAsync(usuario, rol);
+            if (revocado.Succeeded) await _userManager.UpdateSecurityStampAsync(usuario);
+            return revocado;
         }
 
         // Devuelve null si se permite; si no, el motivo del rechazo
@@ -164,13 +221,15 @@ namespace AerolineaVIP_Core.Services
             {
                 return null;
             }
-            if (rol == RolesSistema.Superusuario || rol == RolesSistema.Administrador)
+            if (string.Equals(rol, RolesSistema.Superusuario, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(rol, RolesSistema.Administrador, StringComparison.OrdinalIgnoreCase))
             {
                 return Fallo("SoloSuper", "Solo un Superusuario puede asignar o quitar los roles Superusuario y Administrador.");
             }
-            if (await _userManager.IsInRoleAsync(usuario, RolesSistema.Superusuario))
+            if (await _userManager.IsInRoleAsync(usuario, RolesSistema.Superusuario) ||
+                await _userManager.IsInRoleAsync(usuario, RolesSistema.Administrador))
             {
-                return Fallo("UsuarioProtegido", "Un Administrador no puede modificar a un Superusuario.");
+                return Fallo("UsuarioProtegido", "Solo Superusuario puede modificar a otro usuario con privilegios administrativos.");
             }
             return null;
         }

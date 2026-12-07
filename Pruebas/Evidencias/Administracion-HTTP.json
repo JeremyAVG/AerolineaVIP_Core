@@ -1,0 +1,813 @@
+[
+  {
+    "id": "INICIO",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 200
+  },
+  {
+    "id": "INICIO",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "INICIO",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "INICIO",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 200
+  },
+  {
+    "id": "INICIO",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "INICIO",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "INICIO",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 200
+  },
+  {
+    "id": "INICIO",
+    "actor": "pasajero01",
+    "metodo": "POST",
+    "ruta": "/Identity/Account/Login",
+    "estadoHttp": 302,
+    "redireccion": "/Reservas"
+  },
+  {
+    "id": "INICIO",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Reservas",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-01",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-01",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/CrearUsuario",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Usuarios"
+  },
+  {
+    "id": "ADM-01",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-01",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-01",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-02",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-02",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/EditarUsuario",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Usuarios"
+  },
+  {
+    "id": "ADM-02",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-02",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-02",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-03",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-03",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Crear",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-03",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-03",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Crear",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-03",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-04",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-04",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Editar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-04",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-04",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-05",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-05",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Asignar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50"
+  },
+  {
+    "id": "ADM-05",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-05",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-05",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-06",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-06",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-06",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-06",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Revocar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50"
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-07",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-08",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-08",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-08",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-08",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-08",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Asignar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50"
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/Asignar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50"
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-09",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Editar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Editar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Editar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Editar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Eliminar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-10",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/EliminarUsuario",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Usuarios"
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "POST",
+    "ruta": "/Roles/Revocar",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910"
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-11",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-12",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Reservas",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-12",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 302,
+    "redireccion": "/Identity/Account/AccessDenied"
+  },
+  {
+    "id": "ADM-12",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Identity/Account/AccessDenied",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-12",
+    "actor": "pasajero01",
+    "metodo": "POST",
+    "ruta": "/Roles/Crear",
+    "estadoHttp": 302,
+    "redireccion": "/Identity/Account/AccessDenied"
+  },
+  {
+    "id": "ADM-12",
+    "actor": "pasajero01",
+    "metodo": "GET",
+    "ruta": "/Identity/Account/AccessDenied",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-12",
+    "actor": "superusuario",
+    "metodo": "GET",
+    "ruta": "/Roles",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "POST",
+    "ruta": "/Roles/EliminarUsuario",
+    "estadoHttp": 302,
+    "redireccion": "/Roles/Usuarios"
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Usuarios",
+    "estadoHttp": 200
+  },
+  {
+    "id": "ADM-13",
+    "actor": "admin01",
+    "metodo": "GET",
+    "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+    "estadoHttp": 404
+  }
+]

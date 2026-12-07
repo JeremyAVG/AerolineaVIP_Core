@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -8,7 +7,6 @@ namespace AerolineaVIP_Core.Models
     [BsonIgnoreExtraElements]
     public partial class Ruta
     {
-        [Key]
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         public string _id { get; set; } = default!;

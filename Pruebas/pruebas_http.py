@@ -1,3 +1,4 @@
+import os
 # Pruebas funcionales y de seguridad por HTTP contra la app en ejecución (https://localhost:7207).
 # Uso: con la app corriendo y mongosh en el PATH ->  python pruebas/pruebas_http.py
 # Crea datos de prueba nuevos mediante la propia app (vuelos de diciembre de 2026, reservas, una cuenta
@@ -64,7 +65,7 @@ def vuelo_id(ruta, fecha, frecuencia):
 
 # ---------------------------------------------------------------- administración: datos de prueba
 admin = Sesion()
-check('Login admin01', admin.login('admin01', 'Admin#2026'))
+check('Login admin01', admin.login('admin01', os.environ['AEROLINEAVIP_CLAVE_ADMIN']))
 
 def crear_vuelo(ruta, fecha, frecuencia, avion):
     existente = vuelo_id(ruta, fecha, frecuencia)
@@ -117,26 +118,26 @@ check('Reservar exige iniciar sesión', '/Login' in url)
 
 # ---------------------------------------------------------------- flujo del pasajero
 pas = Sesion()
-check('Login pasajero01', pas.login('pasajero01', 'Pasajero#2026'))
+check('Login pasajero01', pas.login('pasajero01', os.environ['AEROLINEAVIP_CLAVE_PASAJERO']))
 pid = mongo(f'var n=0;var ocup=db.asignaciones.find({{vueloId:ObjectId("{hoy19}"),estado:{{$in:["PENDIENTE","CONFIRMADA"]}}}}).toArray().map(a=>a.numeroAsiento);for(var i=1;i<=7;i++)if(ocup.indexOf(i)<0){{n=i;break}};print(n)')
 asiento = int(pid or 0)
 check('Hay asiento libre en el vuelo de prueba', asiento > 0)
 doc1 = '17' + sufijo + '01'
-st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + hoy19, '/Reservas/Create', {'vueloId': hoy19, 'asiento': asiento, 'documento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba', 'correo': 'ana@example.invalid'})
+st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + hoy19, '/Reservas/Create', {'vueloId': hoy19, 'asiento': asiento, 'numeroDocumento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba', 'correo': 'ana@example.invalid'})
 r1 = id_reserva(url)
 check('Pantallas 8-10: reserva creada en estado PENDIENTE', bool(r1) and 'PENDIENTE' in s, alerta(s))
 
-st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + hoy19, '/Reservas/Create', {'vueloId': hoy19, 'asiento': asiento, 'documento': '17' + sufijo + '09', 'nombres': 'Otro', 'apellidos': 'Pasajero'})
+st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + hoy19, '/Reservas/Create', {'vueloId': hoy19, 'asiento': asiento, 'numeroDocumento': '17' + sufijo + '09', 'nombres': 'Otro', 'apellidos': 'Pasajero'})
 check('Sin sobreventa: el mismo asiento se rechaza al guardar', 'no está disponible' in s or 'ya no' in s, alerta(s))
 
 st, url, s, _ = pas.req('/Reservas/Details/' + r1)
 libre = re.search(r'name="asiento" id="asiento".*?<option value="(\d)"', s, re.S)
 check('Pantalla 9: formulario "Añadir pasajero" disponible', bool(libre))
 doc2 = '17' + sufijo + '02'
-st, url, s, _ = pas.post_form('/Reservas/Details/' + r1, '/Reservas/AgregarPasajero', {'id': r1, 'asiento': libre.group(1), 'documento': doc2, 'nombres': 'Luis', 'apellidos': 'Prueba'})
+st, url, s, _ = pas.post_form('/Reservas/Details/' + r1, '/Reservas/AgregarPasajero', {'id': r1, 'asiento': libre.group(1), 'numeroDocumento': doc2, 'nombres': 'Luis', 'apellidos': 'Prueba'})
 check('Pantalla 9: segundo pasajero añadido a la reserva', 'Pasajero añadido' in s and 'Luis Prueba' in s, alerta(s))
 
-st, url, s, _ = pas.post_form('/Reservas/Details/' + r1, '/Reservas/AgregarPasajero', {'id': r1, 'asiento': libre.group(1), 'documento': '17' + sufijo + '03', 'nombres': 'X', 'apellidos': 'Y'})
+st, url, s, _ = pas.post_form('/Reservas/Details/' + r1, '/Reservas/AgregarPasajero', {'id': r1, 'asiento': libre.group(1), 'numeroDocumento': '17' + sufijo + '03', 'nombres': 'X', 'apellidos': 'Y'})
 check('Añadir pasajero en asiento ocupado rechazado', 'no está disponible' in s or 'ya no' in s, alerta(s))
 
 st, url, s, _ = pas.post_form('/Reservas/Pago/' + r1, '/Reservas/Pago', {'id': r1, 'titular': 'Ana Prueba', 'ultimosCuatro': '0000'})
@@ -160,10 +161,10 @@ st, url, s, _ = pas.post_form('/Reservas/Details/' + r1, '/Reservas/AnularCheckI
 check('Pasajero no puede anular check-in (solo personal)', 'AccessDenied' in url or st == 403)
 
 # ---------------------------------------------------------------- DP-08 cancelación pagada con 80 %
-st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'asiento': 7, 'documento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
+st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'asiento': 7, 'numeroDocumento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
 r2 = id_reserva(url)
 if not r2:
-    st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'asiento': 6, 'documento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
+    st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'asiento': 6, 'numeroDocumento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
     r2 = id_reserva(url)
 check('Reserva para el jueves creada', bool(r2), alerta(s))
 pas.post_form('/Reservas/Pago/' + r2, '/Reservas/Pago', {'id': r2, 'titular': 'Ana', 'ultimosCuatro': '1111'})
@@ -175,11 +176,11 @@ libres = mongo(f'print(db.asignaciones.countDocuments({{reservaId:ObjectId("{r2}
 check('Asientos liberados al cancelar', libres == '1', libres)
 
 # ---------------------------------------------------------------- DP-09 itinerario dominical
-st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + dom09, '/Reservas/Create', {'vueloId': dom09, 'asiento': 1, 'documento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
+st, url, s, _ = pas.post_form('/Reservas/Create?vueloId=' + dom09, '/Reservas/Create', {'vueloId': dom09, 'asiento': 1, 'numeroDocumento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
 check('DP-09: tramo dominical aislado no se vende', 'itinerario completo' in s, alerta(s))
 st, url, s, _ = pas.req('/Reservas/CreateItinerario?itinerarioId=' + itin)
 asiento_it = re.search(r'name="asiento" id="asiento".*?<option value="(\d)"', s, re.S)
-st, url, s, _ = pas.post_form('/Reservas/CreateItinerario?itinerarioId=' + itin, '/Reservas/CreateItinerario', {'itinerarioId': itin, 'asiento': asiento_it.group(1), 'documento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
+st, url, s, _ = pas.post_form('/Reservas/CreateItinerario?itinerarioId=' + itin, '/Reservas/CreateItinerario', {'itinerarioId': itin, 'asiento': asiento_it.group(1), 'numeroDocumento': doc1, 'nombres': 'Ana', 'apellidos': 'Prueba'})
 r3 = id_reserva(url)
 tramos = mongo(f'print(db.asignaciones.countDocuments({{reservaId:ObjectId("{r3}")}}))') if r3 else '0'
 check('DP-09: reserva de itinerario crea una asignación por tramo con el mismo asiento', r3 and tramos == '2', alerta(s) + ' tramos=' + tramos)
@@ -192,7 +193,7 @@ check('Pantalla 13: filtro por estado', st == 200 and 'Mis reservas' in s and 'C
 
 # ---------------------------------------------------------------- Counter
 cnt = Sesion()
-check('Login counter01', cnt.login('counter01', 'Counter#2026'))
+check('Login counter01', cnt.login('counter01', os.environ['AEROLINEAVIP_CLAVE_COUNTER']))
 st, url, s, _ = cnt.req('/Reservas?documento=' + doc2)
 check('DP-12: Counter localiza la reserva por documento del pasajero', r1 in s)
 asig = mongo(f'print(db.asignaciones.findOne({{reservaId:ObjectId("{r1}"),"checkIn.estado":"COMPLETADO"}})._id.toString())')
@@ -201,10 +202,10 @@ check('DP-12: Counter anula un check-in registrado por error', 'Check-in anulado
 st, url, s, _ = cnt.post_form('/Reservas/Details/' + r1, '/Reservas/CheckIn', {'id': r1})
 check('Check-in se puede repetir después de la anulación', 'Check-in completado' in s, alerta(s))
 
-st, url, s, _ = cnt.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'cliente': 'admin01', 'asiento': 5, 'documento': '17' + sufijo + '05', 'nombres': 'Rosa', 'apellidos': 'Asistida'})
+st, url, s, _ = cnt.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'cliente': 'admin01', 'asiento': 5, 'numeroDocumento': '17' + sufijo + '05', 'nombres': 'Rosa', 'apellidos': 'Asistida'})
 check('DP-13: Counter no puede reservar a nombre de personal interno', 'cuenta de cliente' in s, alerta(s))
 libre_jue = int(mongo(f'var ocup=db.asignaciones.find({{vueloId:ObjectId("{jue09}"),estado:{{$in:["PENDIENTE","CONFIRMADA"]}}}}).toArray().map(a=>a.numeroAsiento);for(var i=1;i<=7;i++)if(ocup.indexOf(i)<0){{print(i);break}}') or 0)
-st, url, s, _ = cnt.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'cliente': 'pasajero01', 'asiento': libre_jue, 'documento': '17' + sufijo + '05', 'nombres': 'Rosa', 'apellidos': 'Asistida'})
+st, url, s, _ = cnt.post_form('/Reservas/Create?vueloId=' + jue09, '/Reservas/Create', {'vueloId': jue09, 'cliente': 'pasajero01', 'asiento': libre_jue, 'numeroDocumento': '17' + sufijo + '05', 'nombres': 'Rosa', 'apellidos': 'Asistida'})
 r4 = id_reserva(url)
 titular = mongo(f'print(db.reservas.findOne({{_id:ObjectId("{r4}")}}).usuarioId)') if r4 else ''
 check('DP-13: reserva asistida queda a nombre del cliente', bool(r4) and titular != '' , alerta(s))

@@ -21,15 +21,23 @@ Sistema web monolítico (ASP.NET Core 9 MVC, Razor, Bootstrap, jQuery) para la c
    (con SQL con usuario/contraseña: `User Id=...;Password=...` en lugar de `Trusted_Connection=True`).
 4. **Ejecutar:** `dotnet run --project AerolineaVIP_Core --launch-profile https` → https://localhost:7207
 
-## Usuarios iniciales (se crean por código al arrancar)
-| Usuario | Rol | Contraseña |
-|---|---|---|
-| `superusuario` | Superusuario | `Super#2026` |
-| `admin01` | Administrador | `Admin#2026` |
-| `counter01` | Counter | `Counter#2026` |
-| `pasajero01` | Pasajero | `Pasajero#2026` |
+## Usuarios iniciales
 
-Roles: **Superusuario, Administrador, Counter, Pasajero**. El registro público solo crea **Pasajero** (validado en el servidor).
+El arranque crea los cuatro roles y conserva las cuentas existentes. Para sembrar cuentas en una base
+de identidad nueva, configure una contraseña académica distinta por cuenta con Secretos de usuario.
+
+| Rol | Usuario | Clave de configuración |
+| --- | --- | --- |
+| Superusuario | `superusuario` | `UsuariosIniciales:superusuario` |
+| Administrador | `admin01` | `UsuariosIniciales:admin01` |
+| Counter | `counter01` | `UsuariosIniciales:counter01` |
+| Pasajero | `pasajero01` | `UsuariosIniciales:pasajero01` |
+
+```powershell
+dotnet user-secrets set "UsuariosIniciales:superusuario" "<contraseña local>" --project AerolineaVIP_Core
+```
+
+Repita con cada clave. El registro público crea cuentas con rol Pasajero.
 
 ## Login con Google (MOD-13)
 Se activa solo si hay claves en user-secrets; sin ellas el botón aparece deshabilitado y la app arranca igual.
@@ -140,20 +148,7 @@ No hay servidor de correo en el entorno académico. `CorreoSimuladoService` guar
 
 El script de Mongo conserva la programación histórica de octubre y noviembre de 2026. Para reservar hay que crear vuelos futuros: entrar como Administrador → **Administración → Vuelos → Crear vuelo**, elegir una fecha que coincida con una frecuencia de la ruta (UIO→GYE mar/jue/sáb y domingo 09:00; UIO→MEC lun/mié/vie; GYE↔GPS domingo) y una aeronave disponible. Para vender a Galápagos: crear los tramos del domingo con la misma aeronave y luego **Itinerarios → Crear** con esos tramos en orden.
 
-## Comprobación (1 de diciembre de 2026)
+## Pruebas de la segunda entrega
 
-- `dotnet build AerolineaVIP_Core.slnx`: 0 errores, 0 advertencias.
-- SQL Server: conexión, migraciones, 4 roles y usuarios iniciales verificados con `sqlcmd`. MongoDB: las 11 colecciones con datos.
-- Pruebas HTTP automatizadas (`pruebas/pruebas_http.py`) contra la app en ejecución (login real con token antifalsificación, formularios reales): **85 de 85 correctas**. Cubren búsqueda, disponibilidad, reserva, sobreventa, añadir pasajero, pago rechazado y aprobado, importe en servidor, comprobante y factura secuencial, check-in y su anulación, cancelación con 80 % y nota de crédito, itinerario dominical, asistencia del Counter, aislamiento entre clientes, permisos de los 4 roles, recuperación de acceso de punta a punta, reportes y CSV, y el CRUD de catálogos y del emisor.
-- Las pruebas de Codex (seguridad, CRUD y CRUD adicional) se repitieron sin regresiones.
-- El log del servidor no registró excepciones durante las pruebas.
-
-## Pendientes y límites conocidos
-
-- **Google (punto 13):** el código está listo pero faltan las credenciales de cada integrante en user-secrets; el login federado **no se ha probado** con Google real.
-- **Correo real:** la recuperación funciona con correo simulado (archivo local), no con SMTP.
-- **Atomicidad entre colecciones:** cancelar o pagar actualiza varios documentos sin transacción distribuida; si falla a mitad, se requiere revisión manual (fuera de alcance: concurrencia avanzada).
-- **Continuidad aeroportuaria de la aeronave entre vuelos (DP-03)** y **plan semanal automático de la flota (DP-02):** no implementados; la asignación de aeronave es manual.
-- **Comprobante en PDF:** se obtiene con "Imprimir / guardar como PDF" del navegador; no hay generación de PDF en el servidor.
-- **Pruebas en navegador:** las verificaciones son peticiones HTTP reales sobre las páginas; no se hizo una revisión visual automatizada de la responsividad.
-- Confirmación docente del diseño de 11 colecciones frente a las 14 entidades; auditoría, XUnit, despliegue y pagos reales quedan fuera de esta entrega.
+La matriz de casos y los resultados formales están en Pruebas/. Use las bases de pruebas aisladas
+descritas en el informe. El login federado requiere configurar las dos credenciales reales de Google.

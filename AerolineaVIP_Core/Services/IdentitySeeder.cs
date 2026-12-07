@@ -10,20 +10,22 @@ namespace AerolineaVIP_Core.Services
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ILogger<IdentitySeeder> _logger;
+        private readonly IConfiguration _configuracion;
 
-        private static readonly (string Usuario, string Correo, string Clave, string Rol)[] UsuariosIniciales =
+        private static readonly (string Usuario, string Correo, string Rol)[] UsuariosIniciales =
         {
-            ("superusuario", "superusuario@aerolineavip.com", "Super#2026",    RolesSistema.Superusuario),
-            ("admin01",      "admin01@aerolineavip.com",      "Admin#2026",    RolesSistema.Administrador),
-            ("counter01",    "counter01@aerolineavip.com",    "Counter#2026",  RolesSistema.Counter),
-            ("pasajero01",   "pasajero01@aerolineavip.com",   "Pasajero#2026", RolesSistema.Pasajero)
+            ("superusuario", "superusuario@aerolineavip.com", RolesSistema.Superusuario),
+            ("admin01",      "admin01@aerolineavip.com", RolesSistema.Administrador),
+            ("counter01",    "counter01@aerolineavip.com", RolesSistema.Counter),
+            ("pasajero01",   "pasajero01@aerolineavip.com", RolesSistema.Pasajero)
         };
 
-        public IdentitySeeder(RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager, ILogger<IdentitySeeder> logger)
+        public IdentitySeeder(RoleManager<IdentityRole> roleManager, UserManager<IdentityUser> userManager, ILogger<IdentitySeeder> logger, IConfiguration configuracion)
         {
             _roleManager = roleManager;
             _userManager = userManager;
             _logger = logger;
+            _configuracion = configuracion;
         }
 
         public async Task SembrarAsync()
@@ -47,27 +49,30 @@ namespace AerolineaVIP_Core.Services
 
         private async Task SembrarUsuariosAsync()
         {
-            foreach (var (usuario, correo, clave, rol) in UsuariosIniciales)
+            foreach (var (usuario, correo, rol) in UsuariosIniciales)
             {
-                var existente = await _userManager.FindByNameAsync(usuario);
-                if (existente == null)
-                {
-                    existente = new IdentityUser { UserName = usuario, Email = correo, EmailConfirmed = true };
-                    var creado = await _userManager.CreateAsync(existente, clave);
-                    if (!creado.Succeeded)
-                    {
-                        RegistrarErrores(creado, "usuario " + usuario);
-                        continue;
-                    }
-                }
+                var clave = _configuracion["UsuariosIniciales:" + usuario];
+                if (string.IsNullOrWhiteSpace(clave) || await _userManager.FindByNameAsync(usuario) != null)
+                    continue;
 
-                if (!await _userManager.IsInRoleAsync(existente, rol))
+                var nuevo = new IdentityUser { UserName = usuario, Email = correo, EmailConfirmed = true };
+                var creado = await _userManager.CreateAsync(nuevo, clave);
+                RegistrarErrores(creado, "usuario " + usuario);
+                if (!creado.Succeeded) continue;
+
+                var asignado = await _userManager.AddToRoleAsync(nuevo, rol);
+                if (!asignado.Succeeded)
                 {
-                    var asignado = await _userManager.AddToRoleAsync(existente, rol);
-                    RegistrarErrores(asignado, "asignacion de " + usuario + " al rol " + rol);
+                    await _userManager.DeleteAsync(nuevo);
+                    RegistrarErrores(asignado, "asignación de " + usuario + " al rol " + rol);
                 }
             }
         }
+
+        public static bool EsCuentaInicial(string? usuario, string? correo) =>
+            UsuariosIniciales.Any(cuenta =>
+                string.Equals(cuenta.Usuario, usuario, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(cuenta.Correo, correo, StringComparison.OrdinalIgnoreCase));
 
         private void RegistrarErrores(IdentityResult resultado, string que)
         {

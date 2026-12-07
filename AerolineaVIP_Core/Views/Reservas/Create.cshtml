@@ -13,6 +13,13 @@
 <p><a asp-action="Create" asp-route-vueloId="@Model._id" class="btn btn-sm btn-outline-secondary">Actualizar disponibilidad</a></p>
 <p class="text-muted">Después de confirmar puede añadir más pasajeros a la misma reserva mientras esté pendiente de pago.</p>
 
+@if (!Model.AdmiteReserva || Model.EsTramoDominical)
+{
+    <p class="alert alert-warning">Este vuelo no está disponible para una reserva individual.</p>
+    <a asp-controller="Vuelos" asp-action="Index">Volver a la búsqueda</a>
+}
+else
+{
 <form asp-action="Create" method="post" class="row g-3">
     <input type="hidden" name="vueloId" value="@Model._id" />
     <div class="col-md-6"><label for="asiento" class="form-label">Asiento</label>
@@ -27,7 +34,9 @@
         <span class="text-danger field-validation-valid" data-valmsg-for="asiento" data-valmsg-replace="true"></span>
     </div>
     <div class="col-md-6"></div>
-    <partial name="_DatosPasajero" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_DatosPasajero" model="@(ViewData["FormularioPasajero"] as Pasajero ?? new Pasajero())" />
     <div class="col-12"><button class="btn btn-primary" type="submit">Confirmar reserva</button> <a asp-controller="Vuelos" asp-action="Details" asp-route-id="@Model._id" class="btn btn-outline-secondary">Regresar</a></div>
 </form>
+}
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(ItinerarioMetadata))]
+    [ModelMetadataType(typeof(Itinerario.Metadata))]
     public partial class Itinerario
     {
         [BsonIgnore, ValidateNever]
@@ -38,22 +38,39 @@ namespace AerolineaVIP_Core.Models
             }
             return true;
         }
-    }
 
-    public class ItinerarioMetadata
-    {
-        [Required(ErrorMessage = "La referencia es obligatoria.")]
-        [StringLength(30, ErrorMessage = "Máximo 30 caracteres.")]
-        [Display(Name = "Referencia")]
-        public string referencia { get; set; } = default!;
+        public static bool ConexionGalapagosValida(IReadOnlyList<Vuelo> vuelos, int minutosConexion)
+        {
+            if (vuelos.Count != 2 || vuelos.Any(v => !v.EsTramoDominical || !v.HorarioValido || v.aeronave == null))
+                return false;
 
-        [Required(ErrorMessage = "El nombre es obligatorio.")]
-        [StringLength(120, ErrorMessage = "Máximo 120 caracteres.")]
-        [Display(Name = "Nombre")]
-        public string nombre { get; set; } = default!;
+            var primero = vuelos[0];
+            var segundo = vuelos[1];
+            var origen = primero.ruta.origen.codigoIATA;
+            var destino = segundo.ruta.destino.codigoIATA;
+            return (origen, destino) is ("UIO", "GPS") or ("GPS", "UIO") &&
+                primero.ruta.destino.codigoIATA == "GYE" && segundo.ruta.origen.codigoIATA == "GYE" &&
+                primero.ruta.destino.aeropuertoId == segundo.ruta.origen.aeropuertoId &&
+                primero.fechaOperacion.Date == segundo.fechaOperacion.Date &&
+                primero.aeronave!.aeronaveId == segundo.aeronave!.aeronaveId &&
+                segundo.SalidaUtc >= primero.LlegadaUtc.AddMinutes(minutosConexion);
+        }
 
-        [Required(ErrorMessage = "El estado es obligatorio.")]
-        [Display(Name = "Estado")]
-        public string estado { get; set; } = default!;
+        public class Metadata
+        {
+            [Required(ErrorMessage = "La referencia es obligatoria.")]
+            [StringLength(30, ErrorMessage = "Máximo 30 caracteres.")]
+            [Display(Name = "Referencia")]
+            public string referencia { get; set; } = default!;
+
+            [Required(ErrorMessage = "El nombre es obligatorio.")]
+            [StringLength(120, ErrorMessage = "Máximo 120 caracteres.")]
+            [Display(Name = "Nombre")]
+            public string nombre { get; set; } = default!;
+
+            [Required(ErrorMessage = "El estado es obligatorio.")]
+            [Display(Name = "Estado")]
+            public string estado { get; set; } = default!;
+        }
     }
 }

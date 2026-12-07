@@ -4,7 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(CatalogoMetadata))]
+    [ModelMetadataType(typeof(Catalogo.Metadata))]
     public partial class Catalogo
     {
         [BsonIgnore]
@@ -23,24 +23,24 @@ namespace AerolineaVIP_Core.Models
 
         [BsonIgnore]
         public string ActivoTexto => activo == false || activa == false ? "Inactivo" : "Activo";
-    }
 
-    public class CatalogoMetadata
-    {
-        [Required(ErrorMessage = "El tipo es obligatorio.")]
-        [StringLength(40, ErrorMessage = "Máximo 40 caracteres.")]
-        [Display(Name = "Tipo")]
-        public string tipo { get; set; } = default!;
+        public class Metadata
+        {
+            [Required(ErrorMessage = "El tipo es obligatorio.")]
+            [StringLength(40, ErrorMessage = "Máximo 40 caracteres.")]
+            [Display(Name = "Tipo")]
+            public string tipo { get; set; } = default!;
 
-        [Required(ErrorMessage = "El código es obligatorio.")]
-        [StringLength(40, ErrorMessage = "Máximo 40 caracteres.")]
-        [RegularExpression(@"^[A-Z0-9_]+$", ErrorMessage = "Use mayúsculas, números y guion bajo.")]
-        [Display(Name = "Código")]
-        public string codigo { get; set; } = default!;
+            [Required(ErrorMessage = "El código es obligatorio.")]
+            [StringLength(40, ErrorMessage = "Máximo 40 caracteres.")]
+            [RegularExpression(@"^[A-Z0-9_]+$", ErrorMessage = "Use mayúsculas, números y guion bajo.")]
+            [Display(Name = "Código")]
+            public string codigo { get; set; } = default!;
 
-        [Required(ErrorMessage = "La descripción es obligatoria.")]
-        [StringLength(150, ErrorMessage = "Máximo 150 caracteres.")]
-        [Display(Name = "Descripción")]
-        public string descripcion { get; set; } = default!;
+            [Required(ErrorMessage = "La descripción es obligatoria.")]
+            [StringLength(150, ErrorMessage = "Máximo 150 caracteres.")]
+            [Display(Name = "Descripción")]
+            public string descripcion { get; set; } = default!;
+        }
     }
 }

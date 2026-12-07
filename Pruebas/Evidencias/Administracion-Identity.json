@@ -1,0 +1,221 @@
+{
+  "versionComprobador": 2,
+  "fecha": "2026-12-07T17:59:59.358Z",
+  "fase4": "cf4d66da554a5a72f66e731f6103b18244ba7e07",
+  "baseAislada": "AerolineaVIP_Pruebas_Admin_29289e2643",
+  "estado": "APROBADO",
+  "verificacion": [
+    {
+      "id": "ADM-01",
+      "escenario": "Crear y consultar un usuario en Identity",
+      "estado": "APROBADO",
+      "detalle": "La interfaz creó la cuenta y confirmó su rol Pasajero."
+    },
+    {
+      "id": "ADM-02",
+      "escenario": "Modificar y volver a consultar el usuario",
+      "estado": "APROBADO",
+      "detalle": "Se consultaron el nuevo usuario y correo con el mismo identificador."
+    },
+    {
+      "id": "ADM-03",
+      "escenario": "Crear, consultar y rechazar un rol duplicado",
+      "estado": "APROBADO",
+      "detalle": "Identity mostró un solo rol y rechazó el nombre repetido."
+    },
+    {
+      "id": "ADM-04",
+      "escenario": "Modificar el rol y verificar su nuevo nombre",
+      "estado": "APROBADO",
+      "detalle": "Identity devolvió el nuevo nombre con el mismo identificador."
+    },
+    {
+      "id": "ADM-05",
+      "escenario": "Asignar un rol adicional y consultar pertenencia",
+      "estado": "APROBADO",
+      "detalle": "El rol adicional apareció en los roles actuales del usuario."
+    },
+    {
+      "id": "ADM-06",
+      "escenario": "Proteger un rol que tiene usuarios asignados",
+      "estado": "APROBADO",
+      "detalle": "El servidor conservó el rol mientras existía una asignación."
+    },
+    {
+      "id": "ADM-07",
+      "escenario": "Retirar el rol adicional",
+      "estado": "APROBADO",
+      "detalle": "El rol adicional se retiró y se conservó Pasajero."
+    },
+    {
+      "id": "ADM-08",
+      "escenario": "Eliminar un rol adicional sin usuarios",
+      "estado": "APROBADO",
+      "detalle": "El rol ya no figura en el listado luego de una nueva consulta."
+    },
+    {
+      "id": "ADM-09",
+      "escenario": "Restringir la asignación de roles privilegiados al Administrador",
+      "estado": "APROBADO",
+      "detalle": "Identity no concedió Superusuario ni Administrador."
+    },
+    {
+      "id": "ADM-10",
+      "escenario": "Impedir renombrar y borrar los cuatro roles esenciales",
+      "estado": "APROBADO",
+      "detalle": "Superusuario, Administrador, Counter y Pasajero conservaron sus nombres y existencia."
+    },
+    {
+      "id": "ADM-11",
+      "escenario": "Proteger la cuenta inicial y el rol del propio Superusuario",
+      "estado": "APROBADO",
+      "detalle": "Se mantuvieron la cuenta y su rol esencial."
+    },
+    {
+      "id": "ADM-12",
+      "escenario": "Denegar lectura y escritura administrativa al Pasajero",
+      "estado": "APROBADO",
+      "detalle": "El servidor denegó GET y POST y no persistió un rol."
+    },
+    {
+      "id": "ADM-13",
+      "escenario": "Eliminar la cuenta de prueba sin reservas",
+      "estado": "APROBADO",
+      "detalle": "El usuario desapareció del listado y la consulta individual devolvió 404."
+    }
+  ],
+  "avisosDuplicados": [
+    {
+      "id": "ADM-01",
+      "ruta": "/Roles/Usuarios",
+      "mensaje": "Cuenta de pasajero creada. Puede administrar sus roles.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-02",
+      "ruta": "/Roles/Usuarios",
+      "mensaje": "Cuenta actualizada.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-03",
+      "ruta": "/Roles",
+      "mensaje": "Rol creado correctamente.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-03",
+      "ruta": "/Roles",
+      "mensaje": "Ya existe un rol con ese nombre.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-04",
+      "ruta": "/Roles",
+      "mensaje": "Rol actualizado.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-05",
+      "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+      "mensaje": "Rol asignado correctamente.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-06",
+      "ruta": "/Roles",
+      "mensaje": "No se puede eliminar un rol que tiene usuarios asignados.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-07",
+      "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+      "mensaje": "Rol revocado correctamente.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-08",
+      "ruta": "/Roles",
+      "mensaje": "Rol eliminado correctamente.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-09",
+      "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+      "mensaje": "Solo un Superusuario puede asignar o quitar los roles Superusuario y Administrador.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-09",
+      "ruta": "/Roles/Asignar/100b07c1-c733-4ceb-8993-c3ac943e9f50",
+      "mensaje": "Solo un Superusuario puede asignar o quitar los roles Superusuario y Administrador.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base conservan su nombre.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base del sistema no se pueden eliminar.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base conservan su nombre.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base del sistema no se pueden eliminar.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base conservan su nombre.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base del sistema no se pueden eliminar.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base conservan su nombre.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-10",
+      "ruta": "/Roles",
+      "mensaje": "Los roles base del sistema no se pueden eliminar.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-11",
+      "ruta": "/Roles/Usuarios",
+      "mensaje": "La cuenta propia, inicial o de Superusuario está protegida.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-11",
+      "ruta": "/Roles/Asignar/2f199e2a-e5c6-4ead-9a06-6b3093932910",
+      "mensaje": "No puede quitarse a sí mismo el rol de Superusuario.",
+      "visibles": 2
+    },
+    {
+      "id": "ADM-13",
+      "ruta": "/Roles/Usuarios",
+      "mensaje": "Cuenta eliminada.",
+      "visibles": 2
+    }
+  ]
+}

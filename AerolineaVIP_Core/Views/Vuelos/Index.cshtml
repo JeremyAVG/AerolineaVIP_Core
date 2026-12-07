@@ -117,3 +117,16 @@
 </table>
 </div>
 @if (!Model.Any()) { <p>No se encontraron vuelos con esos criterios.</p> }
+
+@if (ViewBag.OperacionDominical is List<Vuelo> operacionDominical && operacionDominical.Count > 0)
+{
+    <section class="card p-3 mt-3" aria-labelledby="operacion-dominical">
+        <h2 id="operacion-dominical" class="h5">Programación dominical de Galápagos</h2>
+        <ol class="mb-0">
+            @foreach (var tramo in operacionDominical)
+            {
+                <li>@tramo.RutaTexto · @tramo.HorarioTexto</li>
+            }
+        </ol>
+    </section>
+}

@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-07T11:52:59.9746403-05:00",
+  "estado": "APROBADO",
+  "proveedor": "Google",
+  "rol": "Pasajero",
+  "cuentasVinculadas": 1,
+  "uri": "https://localhost:7207/signin-google",
+  "baseAislada": "AerolineaVIP_Pruebas_Google_81063ad801",
+  "fase4": "cf4d66da554a5a72f66e731f6103b18244ba7e07"
+}

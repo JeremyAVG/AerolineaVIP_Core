@@ -18,6 +18,7 @@ namespace AerolineaVIP_Core.Data
         public IMongoCollection<Asignacion> Asignaciones { get; }
         public IMongoCollection<Compra> Compras { get; }
         public IMongoCollection<DatosEmisor> DatosEmisor { get; }
+        public IMongoCollection<Auditoria> Auditoria { get; }
 
         public AerolineaMongoContext(IMongoDatabase database)
         {
@@ -33,6 +34,7 @@ namespace AerolineaVIP_Core.Data
             Asignaciones = database.GetCollection<Asignacion>(Colecciones.Asignaciones);
             Compras = database.GetCollection<Compra>(Colecciones.Compras);
             DatosEmisor = database.GetCollection<DatosEmisor>(Colecciones.DatosEmisor);
+            Auditoria = database.GetCollection<Auditoria>(Colecciones.Auditoria);
         }
 
         // Estados de asignacion que ocupan un asiento (PENDIENTE y CONFIRMADA en el catalogo)

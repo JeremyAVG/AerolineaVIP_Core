@@ -27,6 +27,11 @@ public class VuelosController : Controller
             return View(new List<Vuelo>());
         }
         ViewBag.Itinerarios = (await _vuelos.BuscarItinerariosAsync(origen, destino, fecha)).Where(i => i.Disponibles >= pasajeros).ToList();
+        if (fecha?.DayOfWeek == DayOfWeek.Sunday)
+        {
+            ViewBag.OperacionDominical = (await _vuelos.BuscarItinerariosAsync(null, null, fecha))
+                .SelectMany(i => i.Vuelos).DistinctBy(v => v._id).OrderBy(v => v.SalidaUtc).ToList();
+        }
         return View(await _vuelos.BuscarAsync(origen, destino, fecha, pasajeros));
     }
     [AllowAnonymous] public async Task<IActionResult> Details(string id) { var dato = await _vuelos.ObtenerDetalleAsync(id); return dato == null ? NotFound() : View(dato); }

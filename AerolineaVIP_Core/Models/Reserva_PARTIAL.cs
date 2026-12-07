@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP_Core.Models
 {
-    [ModelMetadataType(typeof(ReservaMetadata))]
+    [ModelMetadataType(typeof(Reserva.Metadata))]
     public partial class Reserva
     {
         [BsonIgnore]
@@ -23,6 +23,13 @@ namespace AerolineaVIP_Core.Models
             _ => "text-bg-secondary"
         };
 
+        public static DateTime Vencimiento(DateTime creadaUtc, DateTime primeraSalidaUtc)
+        {
+            var limite = primeraSalidaUtc.AddHours(-2);
+            var plazo = creadaUtc.AddHours(24);
+            return limite < plazo ? limite : plazo;
+        }
+
         // DP-07: una reserva pendiente vencida se considera expirada
         public bool EstaVencida(DateTime ahoraUtc)
         {
@@ -39,25 +46,25 @@ namespace AerolineaVIP_Core.Models
                 _ => false
             };
         }
-    }
 
-    public class ReservaMetadata
-    {
-        [Required(ErrorMessage = "El usuario titular es obligatorio.")]
-        [Display(Name = "Titular")]
-        public string usuarioId { get; set; } = default!;
+        public class Metadata
+        {
+            [Required(ErrorMessage = "El usuario titular es obligatorio.")]
+            [Display(Name = "Titular")]
+            public string usuarioId { get; set; } = default!;
 
-        [Required(ErrorMessage = "El estado es obligatorio.")]
-        [Display(Name = "Estado")]
-        public string estado { get; set; } = default!;
+            [Required(ErrorMessage = "El estado es obligatorio.")]
+            [Display(Name = "Estado")]
+            public string estado { get; set; } = default!;
 
-        [Display(Name = "Código de reserva")]
-        public string? codigoReserva { get; set; }
+            [Display(Name = "Código de reserva")]
+            public string? codigoReserva { get; set; }
 
-        [Display(Name = "Fecha de creación")]
-        public DateTime fechaCreacion { get; set; }
+            [Display(Name = "Fecha de creación")]
+            public DateTime fechaCreacion { get; set; }
 
-        [Display(Name = "Expira")]
-        public DateTime? fechaExpiracion { get; set; }
+            [Display(Name = "Expira")]
+            public DateTime? fechaExpiracion { get; set; }
+        }
     }
 }
